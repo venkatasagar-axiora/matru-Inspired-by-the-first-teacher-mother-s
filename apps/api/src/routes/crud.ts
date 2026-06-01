@@ -37,14 +37,14 @@ function crudRouter(
   resource: keyof typeof modelsByResource,
   writeGuard: RequestHandler = staffOnly,
   readGuard: RequestHandler = everyone,
-  resolveReadFilter?: (req: Parameters<RequestHandler>[0]) => Record<string, unknown>
+  resolveReadFilter?: (req: Parameters<RequestHandler>[0]) => Promise<Record<string, unknown>> | Record<string, unknown>
 ) {
   const router = Router();
   const Model = modelsByResource[resource];
 
   router.get("/", readGuard, async (req, res, next) => {
     try {
-      const baseFilter = resolveReadFilter ? resolveReadFilter(req) : { ...req.query };
+      const baseFilter = resolveReadFilter ? await resolveReadFilter(req) : { ...req.query };
       const filter = tenantResources.has(resource) ? { ...baseFilter, schoolId: currentUser(req).schoolId } : baseFilter;
       const docs = await Model.find(filter).sort({ createdAt: -1 }).limit(250);
       res.json(docs);
@@ -120,7 +120,17 @@ function crudRouter(
 
 export const usersRouter = crudRouter("users", adminOnly, adminOnly);
 export const studentsRouter = crudRouter("students", staffOnly, staffOnly);
-export const coursesRouter = crudRouter("courses", staffOnly);
+export const coursesRouter = crudRouter("courses", staffOnly, everyone, async (req) => {
+  const user = currentUser(req);
+  if (user.role === "student") {
+    const student = await Student.findOne({ userId: user._id, schoolId: user.schoolId });
+    return student ? { enrolledStudents: student._id } : { _id: null };
+  } else if (user.role === "parent") {
+    const students = await Student.find({ parentIds: user._id, schoolId: user.schoolId });
+    return { enrolledStudents: { $in: students.map((s) => s._id) } };
+  }
+  return { ...req.query };
+});
 export const lessonsRouter = crudRouter("lessons", staffOnly);
 export const assignmentsRouter = crudRouter("assignments", staffOnly);
 export const messagesRouter = crudRouter("messages", everyone, everyone, (req) => {
@@ -181,6 +191,42 @@ coursesRouter.post("/:id/lessons", staffOnly, async (req, res, next) => {
     const lesson = await Lesson.create({ ...req.body, courseId: req.params.id, schoolId: user.schoolId });
     await writeAudit(req, "create", "lessons", lesson._id.toString());
     res.status(201).json(lesson);
+  } catch (error) {
+    next(error);
+  }
+});
+
+coursesRouter.post("/:id/assign", staffOnly, async (req, res, next) => {
+  try {
+    const user = currentUser(req);
+    const course = await modelsByResource.courses.findOne({ _id: req.params.id, schoolId: user.schoolId });
+    if (!course) return res.status(404).json({ message: "Course not found." });
+
+    const { studentId, gradeLevel } = req.body;
+    let addedCount = 0;
+
+    if (studentId) {
+      const student = await Student.findOne({ _id: studentId, schoolId: user.schoolId });
+      if (!student) return res.status(404).json({ message: "Student not found." });
+      const result = await modelsByResource.courses.updateOne(
+        { _id: course._id },
+        { $addToSet: { enrolledStudents: student._id } }
+      );
+      addedCount = result.modifiedCount;
+    } else if (gradeLevel) {
+      const students = await Student.find({ gradeLevel, schoolId: user.schoolId });
+      const studentIds = students.map((s) => s._id);
+      const result = await modelsByResource.courses.updateOne(
+        { _id: course._id },
+        { $addToSet: { enrolledStudents: { $each: studentIds } } }
+      );
+      addedCount = result.modifiedCount;
+    } else {
+      return res.status(400).json({ message: "Either studentId or gradeLevel must be provided." });
+    }
+
+    await writeAudit(req, "assign", "courses", course._id.toString(), { studentId, gradeLevel });
+    res.json({ message: "Course assigned successfully.", modifiedCount: addedCount });
   } catch (error) {
     next(error);
   }

@@ -196,11 +196,32 @@ export async function seedDemoData() {
 
   // 3. Populate Courses, Units, Lessons, and Quizzes
   for (const courseItem of syllabusData) {
+    let inferredSubject = "Science";
+    let inferredSkill = "General Skill";
+    
+    if (courseItem.title.toLowerCase().includes("math") || courseItem.title.toLowerCase().includes("algebra")) {
+      inferredSubject = "Mathematics";
+    }
+    
+    if (courseItem.title.includes("Astrophysics")) {
+      inferredSkill = "Planetary Physics";
+    } else if (courseItem.title.includes("Quantum")) {
+      inferredSkill = "Quantum Mechanics";
+    } else if (courseItem.title.includes("Environmental")) {
+      inferredSkill = "Photosynthesis Dynamics";
+    } else if (courseItem.title.includes("Algebra")) {
+      inferredSkill = "Linear Reasoning";
+    } else if (courseItem.title.includes("Patterns")) {
+      inferredSkill = "Spatial Geometry";
+    }
+
     const course = await Course.create({
       schoolId,
       title: courseItem.title,
       description: courseItem.description,
       gradeLevel: courseItem.gradeLevel === "kindergarten" ? "KG" : courseItem.gradeLevel === "elementary" ? "3" : courseItem.gradeLevel === "middle" ? "7" : "11",
+      subject: inferredSubject,
+      skill: inferredSkill,
       teacherId: teacher._id,
       enrolledStudents: [student._id],
       units: []
@@ -276,7 +297,7 @@ export async function seedDemoData() {
       });
     }
 
-    course.units = unitsArray;
+    course.units = unitsArray as any;
     await course.save();
   }
 

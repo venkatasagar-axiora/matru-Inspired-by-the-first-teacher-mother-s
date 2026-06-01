@@ -121,6 +121,8 @@ export const Course = model(
       title: { type: String, required: true },
       description: String,
       gradeLevel: String,
+      subject: { type: String, default: "General" },
+      skill: { type: String, default: "Core Skills" },
       teacherId: { type: Schema.Types.ObjectId, ref: "Teacher" },
       units: [
         {

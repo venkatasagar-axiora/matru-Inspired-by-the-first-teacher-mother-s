@@ -59,3 +59,8 @@ export async function createResource<T>(resource: string, payload: unknown) {
   const { data } = await api.post<T>(`/${resource}`, payload);
   return data;
 }
+
+export async function assignCourse(courseId: string, payload: { studentId?: string; gradeLevel?: string }) {
+  const { data } = await api.post<{ message: string; modifiedCount: number }>(`/courses/${courseId}/assign`, payload);
+  return data;
+}
