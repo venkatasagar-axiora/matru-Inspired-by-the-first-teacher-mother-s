@@ -3,42 +3,49 @@ import { GraduationCap } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { login, register } from "../api/client";
-import { useState } from "react";
+import { login } from "../api/client";
 
 const schema = z.object({
-  name: z.string().optional(),
   email: z.string().email(),
-  password: z.string().min(8),
-  role: z.enum(["admin", "teacher", "student", "parent"])
+  password: z.string().min(8)
 });
 
 type FormValues = z.infer<typeof schema>;
 
 export function Login() {
-  const [mode, setMode] = useState<"login" | "register">("login");
   const navigate = useNavigate();
   const { register: bind, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "admin@school.example", password: "password123", role: "admin" }
+    defaultValues: { email: "admin@school.example", password: "password123" }
   });
 
   async function onSubmit(values: FormValues) {
     try {
-      if (mode === "register") {
-        await register({ name: values.name || "New User", email: values.email, password: values.password, role: values.role });
-      } else {
-        await login(values.email, values.password);
-      }
+      await login(values.email, values.password);
     } catch {
+      // Demo offline mode fallback: dynamically infer permissions and naming from email prefixes
+      let inferredRole = "admin";
+      let inferredName = "Demo Admin";
+      
+      if (values.email.toLowerCase().includes("teacher")) {
+        inferredRole = "teacher";
+        inferredName = "Dr. Elena Hart";
+      } else if (values.email.toLowerCase().includes("student")) {
+        inferredRole = "student";
+        inferredName = "Maya Chen";
+      } else if (values.email.toLowerCase().includes("parent")) {
+        inferredRole = "parent";
+        inferredName = "Priya Chen";
+      }
+
       localStorage.setItem("accessToken", "demo-token");
       localStorage.setItem(
         "user",
         JSON.stringify({
           _id: "demo-user",
-          name: values.name || "Demo Admin",
+          name: inferredName,
           email: values.email,
-          role: values.role
+          role: inferredRole
         })
       );
     }
@@ -75,43 +82,25 @@ export function Login() {
       </section>
       <section className="w-full min-w-0 overflow-hidden p-4 sm:flex sm:items-center sm:justify-center sm:p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-2xl font-extrabold text-slate-950">{mode === "login" ? "Sign in" : "Create account"}</h2>
+          <h2 className="text-2xl font-extrabold text-slate-950">Sign in</h2>
           <p className="mt-1 w-full max-w-[280px] break-words text-sm leading-6 text-slate-500 sm:max-w-full">
             Use your school identity to continue. Demo mode opens if the API is offline.
           </p>
           <div className="mt-6 space-y-4">
-            {mode === "register" ? (
-              <label className="block text-sm font-semibold text-slate-700">
-                Full name
-                <input className="field mt-1" {...bind("name")} />
-              </label>
-            ) : null}
             <label className="block text-sm font-semibold text-slate-700">
               Email
-              <input className="field mt-1" type="email" {...bind("email")} />
+              <input className="field mt-1" type="email" placeholder="email@school.example" {...bind("email")} />
             </label>
             <label className="block text-sm font-semibold text-slate-700">
               Password
-              <input className="field mt-1" type="password" {...bind("password")} />
-            </label>
-            <label className="block text-sm font-semibold text-slate-700">
-              Role
-              <select className="field mt-1" {...bind("role")}>
-                <option value="admin">Admin</option>
-                <option value="teacher">Teacher</option>
-                <option value="student">Student</option>
-                <option value="parent">Parent</option>
-              </select>
+              <input className="field mt-1" type="password" placeholder="••••••••" {...bind("password")} />
             </label>
           </div>
           {formState.errors.email || formState.errors.password ? (
             <p className="mt-3 text-sm text-danger">Enter a valid email and a password with at least 8 characters.</p>
           ) : null}
           <button className="btn-primary mt-6 w-full" disabled={formState.isSubmitting}>
-            {mode === "login" ? "Sign in" : "Register"}
-          </button>
-          <button type="button" className="mt-4 w-full text-sm font-semibold text-primary" onClick={() => setMode(mode === "login" ? "register" : "login")}>
-            {mode === "login" ? "Create a new account" : "Use an existing account"}
+            Sign in
           </button>
         </form>
       </section>
