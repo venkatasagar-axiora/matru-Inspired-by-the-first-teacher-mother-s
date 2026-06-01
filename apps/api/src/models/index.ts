@@ -28,6 +28,8 @@ const userSchema = new Schema(
     password: { type: String, required: true, select: false },
     role: { type: String, enum: roles, required: true },
     profilePhoto: String,
+    status: { type: String, enum: ["active", "inactive", "left"], default: "active" },
+    needsPasswordChange: { type: Boolean, default: false },
     refreshTokenHash: { type: String, select: false },
     resetPasswordTokenHash: { type: String, select: false },
     resetPasswordExpiresAt: Date
@@ -62,6 +64,30 @@ export const Student = model(
       gradeLevel: { type: String, required: true },
       enrollmentStatus: { type: String, enum: ["enrolled", "withdrawn", "graduated", "pending"], default: "enrolled" },
       parentIds: [{ type: Schema.Types.ObjectId, ref: "User" }],
+      
+      // Master Demographic & Operations fields
+      fullName: String,
+      dob: Date,
+      doj: { type: Date, default: Date.now },
+      leftDate: Date,
+      parentName: String,
+      parentPhone: String,
+      parentEmail: String,
+      parentProfession: String,
+      siblingDetails: String,
+      bloodGroup: String,
+      permanentAddress: String,
+      presentAddress: String,
+      medicalNotes: String,
+      academicProgress: String,
+      attendanceHistory: String,
+      status: { type: String, enum: ["active", "inactive", "left", "rejoined"], default: "active" },
+      rejoinHistory: [
+        {
+          joinDate: Date,
+          leftDate: Date
+        }
+      ],
       guardianInfo: [
         {
           name: String,
@@ -91,6 +117,22 @@ export const Teacher = model(
       schoolId: { type: Schema.Types.ObjectId, ref: "School", required: true },
       userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
       employeeId: { type: String, required: true, unique: true },
+      
+      // Master Operations & Performance fields
+      fullName: String,
+      doj: { type: Date, default: Date.now },
+      leftDate: Date,
+      qualification: String,
+      contactInfo: String,
+      performanceRecords: String,
+      attendance: String,
+      status: { type: String, enum: ["active", "inactive", "left", "rejoined"], default: "active" },
+      rejoinHistory: [
+        {
+          joinDate: Date,
+          leftDate: Date
+        }
+      ],
       subjects: [String],
       classes: [String]
     },
@@ -347,11 +389,34 @@ export const EmailOutbox = model(
   )
 );
 
+export const ParentProfile = model(
+  "ParentProfile",
+  new Schema(
+    {
+      schoolId: { type: Schema.Types.ObjectId, ref: "School", required: true },
+      userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
+      name: { type: String, required: true },
+      phone: String,
+      email: String,
+      profession: String,
+      linkedStudentIds: [{ type: Schema.Types.ObjectId, ref: "Student" }],
+      communicationHistory: [
+        {
+          date: { type: Date, default: Date.now },
+          notes: String
+        }
+      ]
+    },
+    baseOptions
+  )
+);
+
 export const modelsByResource: Record<string, Model<any>> = {
   schools: School,
   users: User,
   students: Student,
   teachers: Teacher,
+  parents: ParentProfile,
   courses: Course,
   lessons: Lesson,
   assignments: Assignment,

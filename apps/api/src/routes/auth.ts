@@ -55,9 +55,12 @@ authRouter.post("/register", async (req, res, next) => {
 authRouter.post("/login", async (req, res, next) => {
   try {
     const { email, password } = z.object({ email: z.string().email(), password: z.string() }).parse(req.body);
-    const user = await User.findOne({ email }).select("+password +refreshTokenHash");
+    const user = await User.findOne({ email }).select("+password +refreshTokenHash +status +needsPasswordChange");
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: "Invalid email or password." });
+    }
+    if (user.status === "inactive" || user.status === "left") {
+      return res.status(403).json({ message: "Your access has been blocked. Please contact the administrator." });
     }
     const accessToken = signAccessToken(user);
     const refreshToken = signRefreshToken(user);
@@ -65,6 +68,23 @@ authRouter.post("/login", async (req, res, next) => {
     await user.save();
     await writeAudit({ ...req, user } as any, "login", "auth", user._id.toString());
     res.json({ user, accessToken, refreshToken });
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRouter.post("/change-password", authenticate, async (req, res, next) => {
+  try {
+    const user = req.user as any;
+    const { password } = z.object({ password: z.string().min(8) }).parse(req.body);
+    const dbUser = await User.findById(user._id);
+    if (!dbUser) return res.status(404).json({ message: "User not found." });
+    dbUser.password = password;
+    dbUser.needsPasswordChange = false;
+    await dbUser.save();
+    const accessToken = signAccessToken(dbUser);
+    await writeAudit(req, "change-password", "auth", dbUser._id.toString());
+    res.json({ message: "Password updated successfully.", accessToken });
   } catch (error) {
     next(error);
   }

@@ -1,7 +1,8 @@
 import { Router, type RequestHandler } from "express";
 import QRCode from "qrcode";
+import { z } from "zod";
 import { authorize } from "../middleware/auth.js";
-import { Assignment, Attendance, Grade, Lesson, Message, modelsByResource, Notification, Schedule, Student } from "../models/index.js";
+import { Assignment, Attendance, Grade, Lesson, Message, modelsByResource, Notification, Schedule, Student, User } from "../models/index.js";
 import { queueEmail } from "../services/outbox.js";
 import { writeAudit } from "../services/audit.js";
 
@@ -52,12 +53,12 @@ function crudRouter(
       next(error);
     }
   });
-
   router.post("/", writeGuard, async (req, res, next) => {
     try {
+      const user = currentUser(req);
       if (resource === "schedule") {
         const conflict = await Schedule.findOne({
-          schoolId: currentUser(req).schoolId,
+          schoolId: user.schoolId,
           dayOfWeek: req.body.dayOfWeek,
           period: req.body.period,
           $or: [{ teacherId: req.body.teacherId }, { room: req.body.room }]
@@ -70,7 +71,59 @@ function crudRouter(
         }
       }
 
-      const payload = tenantResources.has(resource) ? { ...req.body, schoolId: currentUser(req).schoolId } : req.body;
+      // Rejoin / Re-enrollment check for students
+      if (resource === "students" && req.body.studentId) {
+        const existingStudent = await Model.findOne({ studentId: req.body.studentId, schoolId: user.schoolId });
+        if (existingStudent && (existingStudent.status === "left" || existingStudent.status === "inactive")) {
+          const rejoinEntry = {
+            joinDate: existingStudent.doj || existingStudent.createdAt,
+            leftDate: existingStudent.leftDate || new Date()
+          };
+          existingStudent.rejoinHistory.push(rejoinEntry);
+          existingStudent.doj = new Date();
+          existingStudent.leftDate = undefined;
+          existingStudent.status = "rejoined";
+          existingStudent.enrollmentStatus = "enrolled";
+          
+          Object.assign(existingStudent, req.body);
+          await existingStudent.save();
+          
+          if (existingStudent.userId) {
+            await modelsByResource.users.updateOne({ _id: existingStudent.userId }, { status: "active" });
+          }
+          await writeAudit(req, "rejoin", "students", existingStudent._id.toString());
+          return res.status(200).json(existingStudent);
+        }
+      }
+
+      // Rejoin / Re-enrollment check for teachers
+      if (resource === "teachers" && req.body.employeeId) {
+        const existingTeacher = await Model.findOne({ employeeId: req.body.employeeId, schoolId: user.schoolId });
+        if (existingTeacher && (existingTeacher.status === "left" || existingTeacher.status === "inactive")) {
+          const rejoinEntry = {
+            joinDate: existingTeacher.doj || existingTeacher.createdAt,
+            leftDate: existingTeacher.leftDate || new Date()
+          };
+          existingTeacher.rejoinHistory.push(rejoinEntry);
+          existingTeacher.doj = new Date();
+          existingTeacher.leftDate = undefined;
+          existingTeacher.status = "rejoined";
+          
+          Object.assign(existingTeacher, req.body);
+          await existingTeacher.save();
+          
+          if (existingTeacher.userId) {
+            await modelsByResource.users.updateOne({ _id: existingTeacher.userId }, { status: "active" });
+          }
+          await writeAudit(req, "rejoin", "teachers", existingTeacher._id.toString());
+          return res.status(200).json(existingTeacher);
+        }
+      }
+
+      let payload = tenantResources.has(resource) ? { ...req.body, schoolId: user.schoolId } : req.body;
+      if (resource === "users") {
+        payload = { ...payload, needsPasswordChange: true };
+      }
       const doc = await Model.create(payload);
       await writeAudit(req, "create", resource, doc._id.toString());
       res.status(201).json(doc);
@@ -105,9 +158,43 @@ function crudRouter(
 
   router.delete("/:id", adminOnly, async (req, res, next) => {
     try {
-      const filter = tenantResources.has(resource) ? { _id: req.params.id, schoolId: currentUser(req).schoolId } : { _id: req.params.id };
-      const doc = await Model.findOneAndDelete(filter);
+      const user = currentUser(req);
+      const filter = tenantResources.has(resource) ? { _id: req.params.id, schoolId: user.schoolId } : { _id: req.params.id };
+      const doc = await Model.findOne(filter);
       if (!doc) return res.status(404).json({ message: `${resource} record not found.` });
+
+      if (resource === "students" || resource === "teachers") {
+        doc.status = "left";
+        doc.leftDate = new Date();
+        if (resource === "students" && doc.enrollmentStatus) {
+          doc.enrollmentStatus = "withdrawn";
+        }
+        await doc.save();
+        if (doc.userId) {
+          await modelsByResource.users.updateOne({ _id: doc.userId }, { status: "left" });
+        }
+        await writeAudit(req, "delete", resource, doc._id.toString(), { softDelete: true });
+        return res.status(204).end();
+      } else if (resource === "users") {
+        doc.status = "left";
+        await doc.save();
+        if (doc.role === "student") {
+          await modelsByResource.students.updateOne({ userId: doc._id }, { status: "left" });
+        } else if (doc.role === "teacher") {
+          await modelsByResource.teachers.updateOne({ userId: doc._id }, { status: "left" });
+        }
+        await writeAudit(req, "delete", resource, doc._id.toString(), { softDelete: true });
+        return res.status(204).end();
+      } else if (resource === "parents") {
+        if (doc.userId) {
+          await modelsByResource.users.updateOne({ _id: doc.userId }, { status: "left" });
+        }
+        await Model.deleteOne({ _id: doc._id });
+        await writeAudit(req, "delete", resource, doc._id.toString());
+        return res.status(204).end();
+      }
+
+      await Model.deleteOne({ _id: doc._id });
       await writeAudit(req, "delete", resource, req.params.id as string);
       res.status(204).end();
     } catch (error) {
@@ -119,7 +206,47 @@ function crudRouter(
 }
 
 export const usersRouter = crudRouter("users", adminOnly, adminOnly);
+
+usersRouter.patch("/:id/status", adminOnly, async (req, res, next) => {
+  try {
+    const { status } = z.object({ status: z.enum(["active", "inactive", "left"]) }).parse(req.body);
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found." });
+    user.status = status;
+    await user.save();
+    
+    // Propagate status to corresponding student/teacher document
+    if (user.role === "student") {
+      await modelsByResource.students.updateOne({ userId: user._id }, { status });
+    } else if (user.role === "teacher") {
+      await modelsByResource.teachers.updateOne({ userId: user._id }, { status });
+    }
+    
+    await writeAudit(req, "update-status", "users", user._id.toString(), { status });
+    res.json({ message: `User status successfully updated to ${status}.`, user });
+  } catch (error) {
+    next(error);
+  }
+});
+
+usersRouter.post("/:id/reset-password", adminOnly, async (req, res, next) => {
+  try {
+    const { password } = z.object({ password: z.string().min(8) }).parse(req.body);
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found." });
+    user.password = password;
+    user.needsPasswordChange = true; // Flag to force password change on login
+    await user.save();
+    await writeAudit(req, "reset-password", "users", user._id.toString());
+    res.json({ message: "User password reset successfully. Force password change flagged." });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export const studentsRouter = crudRouter("students", staffOnly, staffOnly);
+export const teachersRouter = crudRouter("teachers", staffOnly, staffOnly);
+export const parentsRouter = crudRouter("parents", staffOnly, staffOnly);
 export const coursesRouter = crudRouter("courses", staffOnly, everyone, async (req) => {
   const user = currentUser(req);
   if (user.role === "student") {

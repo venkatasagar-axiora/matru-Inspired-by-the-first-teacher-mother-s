@@ -21,13 +21,18 @@ api.interceptors.request.use((config) => {
 });
 
 export async function login(email: string, password: string) {
-  const { data } = await api.post<{ user: AuthUser; accessToken: string; refreshToken: string }>("/auth/login", {
+  const { data } = await api.post<{ user: AuthUser & { needsPasswordChange?: boolean }; accessToken: string; refreshToken: string }>("/auth/login", {
     email,
     password
   });
   localStorage.setItem("accessToken", data.accessToken);
   localStorage.setItem("refreshToken", data.refreshToken);
   localStorage.setItem("user", JSON.stringify(data.user));
+  if (data.user.needsPasswordChange) {
+    localStorage.setItem("needsPasswordChange", "true");
+  } else {
+    localStorage.removeItem("needsPasswordChange");
+  }
   return data;
 }
 

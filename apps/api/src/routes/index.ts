@@ -11,8 +11,10 @@ import {
   lessonsRouter,
   messagesRouter,
   notificationsRouter,
+  parentsRouter,
   scheduleRouter,
   studentsRouter,
+  teachersRouter,
   ticketsRouter,
   usersRouter
 } from "./crud.js";
@@ -24,6 +26,8 @@ apiRouter.use("/auth", authRouter);
 apiRouter.use(authenticate);
 apiRouter.use("/users", usersRouter);
 apiRouter.use("/students", studentsRouter);
+apiRouter.use("/teachers", teachersRouter);
+apiRouter.use("/parents", parentsRouter);
 apiRouter.use("/courses", coursesRouter);
 apiRouter.use("/lessons", lessonsRouter);
 apiRouter.use("/assignments", assignmentsRouter);
