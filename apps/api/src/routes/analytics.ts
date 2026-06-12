@@ -3,13 +3,13 @@ import { authorize } from "../middleware/auth.js";
 import { getAtRiskStudents, getChartAnalytics, getOverviewAnalytics, getStudentAnalytics } from "../services/analytics.js";
 
 export const analyticsRouter = Router();
-function schoolId(req: Request) {
-  return (req.user as { schoolId: string }).schoolId;
+function organizationId(req: Request) {
+  return (req.user as { organizationId: string }).organizationId;
 }
 
-analyticsRouter.get("/overview", authorize("admin", "teacher"), async (_req, res, next) => {
+analyticsRouter.get("/overview", authorize("org_admin", "coordinator", "teacher"), async (_req, res, next) => {
   try {
-    res.json(await getOverviewAnalytics(schoolId(_req)));
+    res.json(await getOverviewAnalytics(organizationId(_req)));
   } catch (error) {
     next(error);
   }
@@ -17,23 +17,23 @@ analyticsRouter.get("/overview", authorize("admin", "teacher"), async (_req, res
 
 analyticsRouter.get("/student/:id", async (req, res, next) => {
   try {
-    res.json(await getStudentAnalytics(req.params.id, schoolId(req)));
+    res.json(await getStudentAnalytics(req.params.id, organizationId(req)));
   } catch (error) {
     next(error);
   }
 });
 
-analyticsRouter.get("/at-risk", authorize("admin", "teacher"), async (_req, res, next) => {
+analyticsRouter.get("/at-risk", authorize("org_admin", "coordinator", "teacher"), async (_req, res, next) => {
   try {
-    res.json(await getAtRiskStudents(schoolId(_req)));
+    res.json(await getAtRiskStudents(organizationId(_req)));
   } catch (error) {
     next(error);
   }
 });
 
-analyticsRouter.get("/charts", authorize("admin", "teacher"), async (_req, res, next) => {
+analyticsRouter.get("/charts", authorize("org_admin", "coordinator", "teacher"), async (_req, res, next) => {
   try {
-    res.json(await getChartAnalytics(schoolId(_req)));
+    res.json(await getChartAnalytics(organizationId(_req)));
   } catch (error) {
     next(error);
   }

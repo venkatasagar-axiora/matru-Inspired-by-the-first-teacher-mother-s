@@ -2,17 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Matru Design System: CSS Custom Properties ─── */
 :root {
-  color: #0f172a;
-  background: #ffffff;
+  /* Brand Palette (overridable by org branding) */
+  --color-primary: #5c4084;
+  --color-primary-light: #7b5ea7;
+  --color-primary-dark: #3d2a5c;
+  --color-secondary: #d88a8a;
+  --color-accent: #e2a87c;
+  --color-surface: #FDFBF8;
+  --color-surface-warm: #F8F3EE;
+
+  /* Typography */
+  color: #1A1523;
+  background: var(--color-surface);
+
+  /* Smooth scrolling */
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f8fafc;
+  background: var(--color-surface);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html,
@@ -20,21 +36,87 @@ html,
   overflow-x: hidden;
 }
 
+/* ─── Focus States (Accessibility) ─── */
 *:focus-visible {
-  outline: 3px solid rgba(79, 70, 229, 0.35);
+  outline: 3px solid rgba(92, 64, 132, 0.35);
   outline-offset: 2px;
 }
 
+/* ─── Reduced Motion Support ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Premium Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(92, 64, 132, 0.15);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(92, 64, 132, 0.28);
+}
+
+/* ─── Component Layer ─── */
 @layer components {
+  /* Primary action button */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl
+           bg-primary px-5 py-2.5 text-sm font-semibold text-white
+           shadow-sm transition-all duration-200
+           hover:shadow-glow hover:brightness-110
+           active:scale-[0.97]
+           disabled:cursor-not-allowed disabled:opacity-60;
   }
 
+  /* Secondary / ghost button */
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl
+           border border-slate-200 bg-white px-5 py-2.5 text-sm
+           font-semibold text-ink-light transition-all duration-200
+           hover:bg-surface-warm hover:border-slate-300 hover:text-ink
+           active:scale-[0.97];
   }
 
+  /* Form fields */
   .field {
-    @apply w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-indigo-100;
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5
+           text-sm shadow-sm transition-all duration-200
+           placeholder:text-slate-400
+           hover:border-slate-300;
+    color: #1A1523;
   }
+
+  .field:focus {
+    border-color: var(--color-primary, #5c4084);
+    box-shadow: 0 0 0 3px rgba(92, 64, 132, 0.1);
+    outline: none;
+  }
+
+  /* Warm gradient text utility */
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  }
+}
+
+/* ─── Selection Colors ─── */
+::selection {
+  background: rgba(92, 64, 132, 0.15);
+  color: #1A1523;
 }

@@ -2,7 +2,7 @@ import passport from "passport";
 import { Strategy as JwtStrategy, ExtractJwt } from "passport-jwt";
 import type { NextFunction, Request, Response } from "express";
 import { env } from "../config/env.js";
-import { User, type Role } from "../models/index.js";
+import { User, Organization, type Role } from "../models/index.js";
 
 passport.use(
   new JwtStrategy(
@@ -14,7 +14,15 @@ passport.use(
       try {
         const user = await User.findById(payload.sub);
         if (!user) return done(null, false);
-        if (payload.schoolId && user.schoolId.toString() !== payload.schoolId) return done(null, false);
+        // Superadmins have no org bound
+        if (user.role !== "superadmin") {
+          if (payload.organizationId && user.organizationId?.toString() !== payload.organizationId) return done(null, false);
+          // Verify org subscription is not suspended
+          if (user.organizationId) {
+            const org = await Organization.findById(user.organizationId);
+            if (org && org.status === "suspended") return done(null, false);
+          }
+        }
         return done(null, user);
       } catch (error) {
         return done(error, false);

@@ -2,12 +2,11 @@ import type { Request } from "express";
 import { AuditLog } from "../models/index.js";
 
 export async function writeAudit(req: Request, action: string, resource: string, resourceId?: string, metadata?: unknown) {
-  const user = req.user as { _id?: string; schoolId?: string } | undefined;
-  if (!user?.schoolId) return;
+  const user = req.user as { _id?: string; organizationId?: string } | undefined;
 
   await AuditLog.create({
-    schoolId: user.schoolId,
-    actorId: user._id,
+    organizationId: user?.organizationId,
+    actorId: user?._id,
     action,
     resource,
     resourceId,

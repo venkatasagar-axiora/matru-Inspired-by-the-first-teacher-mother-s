@@ -46,16 +46,16 @@ try {
   const assignments = await get<Array<{ _id: string; maxScore: number }>>("/assignments", adminHeaders);
   const students = await get<Array<{ _id: string }>>("/students", adminHeaders);
   const schedules = await get<Array<Record<string, unknown>>>("/schedule", adminHeaders);
-  const schoolId = (students[0] as any).schoolId;
+  const organizationId = (students[0] as any).organizationId;
   const otherStudentUser = await User.create({
     name: "Other Student",
     email: "other-student@school.example",
     password: "password123",
     role: "student",
-    schoolId
+    organizationId
   });
   const otherStudent = await Student.create({
-    schoolId,
+    organizationId,
     userId: otherStudentUser._id,
     studentId: "S-2026-999",
     gradeLevel: "8",

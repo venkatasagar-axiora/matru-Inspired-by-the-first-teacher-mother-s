@@ -10,7 +10,7 @@ export function signAccessToken(user: UserDocument) {
     { 
       role: user.role, 
       email: user.email, 
-      schoolId: user.schoolId.toString(),
+      organizationId: user.organizationId?.toString(),
       needsPasswordChange: !!user.needsPasswordChange
     }, 
     env.JWT_ACCESS_SECRET, 

@@ -1,21 +1,13 @@
 import mongoose from "mongoose";
 import { Attendance, Course, Grade, Student, Teacher } from "../models/index.js";
 
-function scoreToGpa(score: number) {
-  if (score >= 90) return 4;
-  if (score >= 80) return 3;
-  if (score >= 70) return 2;
-  if (score >= 60) return 1;
-  return 0;
-}
-
-export async function getOverviewAnalytics(schoolId: string) {
+export async function getOverviewAnalytics(organizationId: string) {
   const [enrollmentCount, teacherCount, courseCount, attendanceAgg, gradeAgg] = await Promise.all([
-    Student.countDocuments({ schoolId, enrollmentStatus: "enrolled" }),
-    Teacher.countDocuments({ schoolId }),
-    Course.countDocuments({ schoolId }),
+    Student.countDocuments({ organizationId, enrollmentStatus: "enrolled" }),
+    Teacher.countDocuments({ organizationId }),
+    Course.countDocuments({ organizationId }),
     Attendance.aggregate([
-      { $match: { schoolId: new mongoose.Types.ObjectId(schoolId) } },
+      { $match: { organizationId: new mongoose.Types.ObjectId(organizationId) } },
       { $unwind: "$records" },
       {
         $group: {
@@ -34,7 +26,7 @@ export async function getOverviewAnalytics(schoolId: string) {
       }
     ]),
     Grade.aggregate([
-      { $match: { schoolId: new mongoose.Types.ObjectId(schoolId) } },
+      { $match: { organizationId: new mongoose.Types.ObjectId(organizationId) } },
       {
         $project: {
           gpaValue: {
@@ -50,12 +42,7 @@ export async function getOverviewAnalytics(schoolId: string) {
           }
         }
       },
-      {
-        $group: {
-          _id: null,
-          avgGpa: { $avg: "$gpaValue" }
-        }
-      }
+      { $group: { _id: null, avgGpa: { $avg: "$gpaValue" } } }
     ])
   ]);
 
@@ -67,7 +54,7 @@ export async function getOverviewAnalytics(schoolId: string) {
     ? Math.round(gradeAgg[0].avgGpa * 100) / 100
     : 0;
 
-  const atRisk = await getAtRiskStudents(schoolId);
+  const atRisk = await getAtRiskStudents(organizationId);
 
   return {
     enrollmentCount,
@@ -79,46 +66,23 @@ export async function getOverviewAnalytics(schoolId: string) {
   };
 }
 
-export async function getAtRiskStudents(schoolId: string) {
+export async function getAtRiskStudents(organizationId: string) {
   const atRisk = await Student.aggregate([
-    { $match: { schoolId: new mongoose.Types.ObjectId(schoolId) } },
+    { $match: { organizationId: new mongoose.Types.ObjectId(organizationId) } },
     {
-      $lookup: {
-        from: "grades",
-        localField: "_id",
-        foreignField: "studentId",
-        as: "studentGrades"
-      }
+      $lookup: { from: "grades", localField: "_id", foreignField: "studentId", as: "studentGrades" }
     },
     {
-      $lookup: {
-        from: "attendances",
-        localField: "_id",
-        foreignField: "records.studentId",
-        as: "studentAttendance"
-      }
+      $lookup: { from: "attendances", localField: "_id", foreignField: "records.studentId", as: "studentAttendance" }
     },
     {
-      $lookup: {
-        from: "users",
-        localField: "userId",
-        foreignField: "_id",
-        as: "userDocs"
-      }
+      $lookup: { from: "users", localField: "userId", foreignField: "_id", as: "userDocs" }
     },
     {
       $project: {
-        _id: 1,
-        studentId: 1,
-        gradeLevel: 1,
-        enrollmentStatus: 1,
-        parentIds: 1,
-        guardianInfo: 1,
-        contactInfo: 1,
-        qrCodeDataUrl: 1,
-        schoolId: 1,
-        createdAt: 1,
-        updatedAt: 1,
+        _id: 1, studentId: 1, gradeLevel: 1, enrollmentStatus: 1, parentIds: 1,
+        guardianInfo: 1, contactInfo: 1, qrCodeDataUrl: 1, organizationId: 1,
+        createdAt: 1, updatedAt: 1,
         userId: { $arrayElemAt: ["$userDocs", 0] },
         gpa: {
           $cond: [
@@ -126,8 +90,7 @@ export async function getAtRiskStudents(schoolId: string) {
             {
               $avg: {
                 $map: {
-                  input: "$studentGrades",
-                  as: "g",
+                  input: "$studentGrades", as: "g",
                   in: {
                     $switch: {
                       branches: [
@@ -172,8 +135,7 @@ export async function getAtRiskStudents(schoolId: string) {
                         {
                           $size: {
                             $filter: {
-                              input: "$$matchingRecords",
-                              as: "r2",
+                              input: "$$matchingRecords", as: "r2",
                               cond: { $in: ["$$r2.status", ["present", "late", "excused"]] }
                             }
                           }
@@ -194,22 +156,12 @@ export async function getAtRiskStudents(schoolId: string) {
     {
       $project: {
         student: {
-          _id: "$_id",
-          studentId: "$studentId",
-          gradeLevel: "$gradeLevel",
-          enrollmentStatus: "$enrollmentStatus",
-          parentIds: "$parentIds",
-          guardianInfo: "$guardianInfo",
-          contactInfo: "$contactInfo",
-          qrCodeDataUrl: "$qrCodeDataUrl",
-          schoolId: "$schoolId",
-          createdAt: "$createdAt",
-          updatedAt: "$updatedAt",
-          userId: {
-            _id: "$userId._id",
-            name: "$userId.name",
-            email: "$userId.email"
-          }
+          _id: "$_id", studentId: "$studentId", gradeLevel: "$gradeLevel",
+          enrollmentStatus: "$enrollmentStatus", parentIds: "$parentIds",
+          guardianInfo: "$guardianInfo", contactInfo: "$contactInfo",
+          qrCodeDataUrl: "$qrCodeDataUrl", organizationId: "$organizationId",
+          createdAt: "$createdAt", updatedAt: "$updatedAt",
+          userId: { _id: "$userId._id", name: "$userId.name", email: "$userId.email" }
         },
         gpa: { $round: ["$gpa", 2] },
         attendanceRate: { $round: ["$attendanceRate", 1] }
@@ -236,11 +188,11 @@ export async function getAtRiskStudents(schoolId: string) {
   }));
 }
 
-export async function getStudentAnalytics(studentId: string, schoolId: string) {
+export async function getStudentAnalytics(studentId: string, organizationId: string) {
   const [student, grades, attendance] = await Promise.all([
-    Student.findOne({ _id: studentId, schoolId }).populate("userId", "name email").lean(),
-    Grade.find({ studentId, schoolId }).populate("courseId", "title").sort({ gradedAt: 1 }).lean(),
-    Attendance.find({ schoolId, "records.studentId": studentId }).sort({ date: 1 }).lean()
+    Student.findOne({ _id: studentId, organizationId }).populate("userId", "name email").lean(),
+    Grade.find({ studentId, organizationId }).populate("courseId", "title").sort({ gradedAt: 1 }).lean(),
+    Attendance.find({ organizationId, "records.studentId": studentId }).sort({ date: 1 }).lean()
   ]);
 
   return {
@@ -253,10 +205,10 @@ export async function getStudentAnalytics(studentId: string, schoolId: string) {
   };
 }
 
-export async function getChartAnalytics(schoolId: string) {
+export async function getChartAnalytics(organizationId: string) {
   const [attendanceAgg, gradeAgg, courses] = await Promise.all([
     Attendance.aggregate([
-      { $match: { schoolId: new mongoose.Types.ObjectId(schoolId) } },
+      { $match: { organizationId: new mongoose.Types.ObjectId(organizationId) } },
       { $unwind: "$records" },
       {
         $group: {
@@ -264,20 +216,14 @@ export async function getChartAnalytics(schoolId: string) {
           monthName: { $first: "$date" },
           total: { $sum: 1 },
           attended: {
-            $sum: {
-              $cond: [
-                { $in: ["$records.status", ["present", "late", "excused"]] },
-                1,
-                0
-              ]
-            }
+            $sum: { $cond: [{ $in: ["$records.status", ["present", "late", "excused"]] }, 1, 0] }
           }
         }
       },
       { $sort: { "_id": 1 } }
     ]),
     Grade.aggregate([
-      { $match: { schoolId: new mongoose.Types.ObjectId(schoolId) } },
+      { $match: { organizationId: new mongoose.Types.ObjectId(organizationId) } },
       {
         $group: {
           _id: {
@@ -295,7 +241,7 @@ export async function getChartAnalytics(schoolId: string) {
         }
       }
     ]),
-    Course.find({ schoolId }).lean()
+    Course.find({ organizationId }).lean()
   ]);
 
   const attendanceTrend = attendanceAgg.map((bucket) => {
@@ -307,15 +253,11 @@ export async function getChartAnalytics(schoolId: string) {
   });
 
   const gradeDistribution = [
-    { band: "A", count: 0 },
-    { band: "B", count: 0 },
-    { band: "C", count: 0 },
-    { band: "D", count: 0 },
-    { band: "F", count: 0 }
+    { band: "A", count: 0 }, { band: "B", count: 0 }, { band: "C", count: 0 },
+    { band: "D", count: 0 }, { band: "F", count: 0 }
   ];
   for (const row of gradeAgg) {
-    const band = row._id;
-    const item = gradeDistribution.find((b) => b.band === band);
+    const item = gradeDistribution.find((b) => b.band === row._id);
     if (item) item.count = row.count;
   }
 
@@ -326,9 +268,5 @@ export async function getChartAnalytics(schoolId: string) {
     high: Math.max(1, Math.round((course.enrolledStudents.length || 1) * 0.75))
   }));
 
-  return {
-    attendanceTrend,
-    gradeDistribution,
-    engagement
-  };
+  return { attendanceTrend, gradeDistribution, engagement };
 }

@@ -1,12 +1,25 @@
 import { useState, useEffect } from "react";
-import { Plus, Send, BookOpen, Award, Users, GraduationCap, CheckCircle } from "lucide-react";
+import { Plus, Send, BookOpen, Award, Users, GraduationCap, CheckCircle, Edit, Trash2, ArrowLeft, X, AlertCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { listResource, assignCourse, getStoredUser } from "../api/client";
+import { listResource, assignCourse, getStoredUser, api, createResource } from "../api/client";
 import { Card, CardHeader } from "../components/Card";
 import { DataTable } from "../components/DataTable";
 import { moduleRows, scheduleRows } from "../api/mockData";
 
-type ModuleKey = "students" | "attendance" | "courses" | "gradebook" | "analytics" | "messages" | "schedule" | "tickets";
+import { StudentSisView } from "./StudentSisView";
+import { AttendanceView } from "./AttendanceView";
+import { GradebookView } from "./GradebookView";
+import { CommunicationHubView } from "./CommunicationHubView";
+import { ScheduleTimetableView } from "./ScheduleTimetableView";
+import { OperationsTicketsView } from "./OperationsTicketsView";
+import { ResultsView } from "./ResultsView";
+import { ExamManagement } from "./ExamManagement";
+import { SkillsTracker } from "./SkillsTracker";
+import { ProctorDashboard } from "./ProctorDashboard";
+import { OrgSettings } from "./OrgSettings";
+import { BillingPage } from "./BillingPage";
+
+type ModuleKey = "students" | "attendance" | "courses" | "gradebook" | "results" | "messages" | "schedule" | "tickets" | "exams" | "skills" | "proctor" | "settings" | "billing";
 
 const apiResources: Partial<Record<ModuleKey, string>> = {
   students: "students",
@@ -33,7 +46,7 @@ const content: Record<ModuleKey, { title: string; eyebrow: string; description: 
   },
   courses: {
     title: "Course and Curriculum",
-    eyebrow: "LMS workspace",
+    eyebrow: "Matru learning workspace",
     description: "Create courses, units, lessons, quizzes, assignments, documents, videos, and track progress per learner.",
     rows: [
       { course: "Algebra I", grade: 8, lessons: 26, progress: "78%" },
@@ -51,10 +64,10 @@ const content: Record<ModuleKey, { title: string; eyebrow: string; description: 
       { assignment: "Essay draft", course: "ELA", average: "88%", status: "Published" }
     ]
   },
-  analytics: {
-    title: "Analytics Dashboard",
-    eyebrow: "OEA and teamster patterns",
-    description: "Track enrollment, attendance, GPA, engagement, teacher performance, and at-risk flags.",
+  results: {
+    title: "Results and Analytics",
+    eyebrow: "Academic Performance Index",
+    description: "Track cumulative class GPA average, syllabus completion indices, teacher instructional stats, and print student report cards.",
     rows: moduleRows.map((row) => ({ student: row.name, attendance: row.attendance, risk: row.risk, action: "Intervention plan" }))
   },
   messages: {
@@ -82,6 +95,36 @@ const content: Record<ModuleKey, { title: string; eyebrow: string; description: 
       { title: "AC leak in room 204", category: "Maintenance", priority: "Urgent", status: "In-progress" },
       { title: "Chromebook cart missing chargers", category: "IT", priority: "Medium", status: "Resolved" }
     ]
+  },
+  exams: {
+    title: "Exam & Proctor Configuration",
+    eyebrow: "Assessments security panel",
+    description: "Create online exams, toggle tab switching or video checks, and review candidate integrity scores.",
+    rows: []
+  },
+  skills: {
+    title: "Skills and Competency framework",
+    eyebrow: "Student capability standard",
+    description: "Define competency lists, check skill maps, and track student mastery level trends.",
+    rows: []
+  },
+  proctor: {
+    title: "Proctor Live Monitor Hub",
+    eyebrow: "Security supervisor desk",
+    description: "Supervise active candidates in real time. Flag or terminate sessions with violations.",
+    rows: []
+  },
+  settings: {
+    title: "Organization settings",
+    eyebrow: "Identity & theme customization",
+    description: "Set branding color palette, select custom terminology template, and manage global system parameters.",
+    rows: []
+  },
+  billing: {
+    title: "Billing & Plans quota",
+    eyebrow: "Usage tracking and billing statements",
+    description: "Monitor user and courses counts limits, upgrade plan tier, and inspect paid invoices.",
+    rows: []
   }
 };
 
@@ -102,7 +145,7 @@ export function ModulePage({ module }: { module: ModuleKey }) {
   const { data: students } = useQuery({
     queryKey: ["resource", "students"],
     queryFn: () => listResource<Record<string, any>>("students"),
-    enabled: module === "courses" && (role === "admin" || role === "teacher"),
+    enabled: module === "courses" && (role === "org_admin" || role === "teacher"),
     retry: false
   });
 
@@ -136,57 +179,59 @@ export function ModulePage({ module }: { module: ModuleKey }) {
         status: "Present",
         attendance: "100%"
       };
-    } else if (module === "courses") {
-      newRow = {
-        course: nameInput,
-        grade: 10,
-        lessons: 1,
-        progress: "0%"
-      };
-    } else if (module === "gradebook") {
-      newRow = {
-        assignment: nameInput,
-        course: "General",
-        average: "100%",
-        status: "Published"
-      };
-    } else if (module === "analytics") {
-      newRow = {
-        student: nameInput,
-        attendance: "99%",
-        risk: "Low",
-        action: "Intervention plan"
-      };
-    } else if (module === "messages") {
-      newRow = {
-        subject: nameInput,
-        audience: "Class",
-        unread: 0,
-        status: "Sent"
-      };
-    } else if (module === "schedule") {
-      newRow = {
-        period: 1,
-        day: "Monday",
-        subject: nameInput,
-        room: "101",
-        teacher: "TBD"
-      };
-    } else if (module === "tickets") {
-      newRow = {
-        title: nameInput,
-        category: "IT",
-        priority: "Medium",
-        status: "Open"
-      };
     }
 
     setLocalRows((prev) => [newRow, ...prev]);
     alert(`Successfully added new record: "${nameInput}"!`);
   }
 
-  function handleNotify() {
-    alert(`Broadcast notifications sent successfully to all stakeholders for ${page.title}!`);
+  // --- MOUNT HIGH-FIDELITY VIEWS ---
+  if (module === "students") {
+    return <StudentSisView role={role} />;
+  }
+
+  if (module === "attendance") {
+    return <AttendanceView role={role} />;
+  }
+
+  if (module === "gradebook") {
+    return <GradebookView role={role} userId={currentUser?._id} />;
+  }
+
+  if (module === "messages") {
+    return <CommunicationHubView role={role} />;
+  }
+
+  if (module === "schedule") {
+    return <ScheduleTimetableView role={role} />;
+  }
+
+  if (module === "tickets") {
+    return <OperationsTicketsView role={role} />;
+  }
+
+  if (module === "results") {
+    return <ResultsView role={role} userId={currentUser?._id} />;
+  }
+
+  if (module === "exams") {
+    return <ExamManagement />;
+  }
+
+  if (module === "skills") {
+    return <SkillsTracker />;
+  }
+
+  if (module === "proctor") {
+    return <ProctorDashboard />;
+  }
+
+  if (module === "settings") {
+    return <OrgSettings />;
+  }
+
+  if (module === "billing") {
+    return <BillingPage />;
   }
 
   // Specialized Course View logic
@@ -208,19 +253,9 @@ export function ModulePage({ module }: { module: ModuleKey }) {
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-secondary">{page.eyebrow}</p>
-            <h2 className="mt-1 text-2xl font-extrabold text-slate-950">{page.title}</h2>
+            <h2 className="mt-1 text-2xl font-extrabold text-ink">{page.title}</h2>
             <p className="mt-2 max-w-3xl text-sm text-slate-600">{page.description}</p>
             {isFetching ? <p className="mt-2 text-xs font-semibold text-primary">Refreshing live records...</p> : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button className="btn-secondary" onClick={handleNotify}>
-              <Send size={16} />
-              Notify
-            </button>
-            <button className="btn-primary" onClick={handleNew}>
-              <Plus size={16} />
-              New
-            </button>
           </div>
         </div>
       </Card>
@@ -246,28 +281,115 @@ function CourseLibraryView({
   onRefresh: () => void;
   onNew: () => void;
 }) {
-  const [selectedGrade, setSelectedGrade] = useState<string>("all");
+  const [selectedGrade, setSelectedGrade] = useState<string>("1");
+  const [selectedSemester, setSelectedSemester] = useState<string>("1");
   const [assigningCourseId, setAssigningCourseId] = useState<string | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState<string>("");
   const [isAssigning, setIsAssigning] = useState<boolean>(false);
 
-  // Group filter by Grade level for staff
-  const filteredCourses =
-    role === "student" || role === "parent"
-      ? courses
-      : selectedGrade === "all"
-        ? courses
-        : courses.filter((c) => String(c.gradeLevel) === selectedGrade);
+  // Modal forms state
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<Record<string, any> | null>(null);
 
-  // Group by Subject
-  const coursesBySubject: Record<string, Record<string, any>[]> = {};
-  for (const course of filteredCourses) {
-    const sub = course.subject || "General";
-    if (!coursesBySubject[sub]) coursesBySubject[sub] = [];
-    coursesBySubject[sub].push(course);
+  // Form inputs
+  const [formTitle, setFormTitle] = useState("");
+  const [formGradeLevel, setFormGradeLevel] = useState("1");
+  const [formSubject, setFormSubject] = useState("Mathematics");
+  const [formSemester, setFormSemester] = useState("1");
+  const [formChapterNumber, setFormChapterNumber] = useState<number>(1);
+  const [formDescription, setFormDescription] = useState("");
+  const [formSkill, setFormSkill] = useState("Core Skills");
+  const [formContentHtml, setFormContentHtml] = useState("");
+
+  const openCreate = () => {
+    setFormTitle("");
+    setFormGradeLevel(selectedGrade);
+    setFormSubject("Mathematics");
+    setFormSemester(selectedSemester);
+    setFormChapterNumber(1);
+    setFormDescription("");
+    setFormSkill("Core Skills");
+    setFormContentHtml("");
+    setEditingCourse(null);
+    setShowCreateModal(true);
+  };
+
+  const openEdit = (course: Record<string, any>) => {
+    setFormTitle(course.title || "");
+    setFormGradeLevel(course.gradeLevel || "1");
+    setFormSubject(course.subject || "Mathematics");
+    setFormSemester(course.semester || "1");
+    setFormChapterNumber(Number(course.chapterNumber || 1));
+    setFormDescription(course.description || "");
+    setFormSkill(course.skill || "Core Skills");
+    setFormContentHtml(course.contentHtml || "");
+    setEditingCourse(course);
+    setShowCreateModal(true);
+  };
+
+  async function handleCreateCourseSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!formTitle || !formGradeLevel || !formSubject || !formChapterNumber) {
+      alert("Mandatory fields missing: Please enter Title, Grade, Subject, and Chapter Number.");
+      return;
+    }
+    try {
+      await createResource("courses", {
+        title: formTitle,
+        gradeLevel: formGradeLevel,
+        subject: formSubject,
+        semester: formSemester,
+        chapterNumber: Number(formChapterNumber),
+        description: formDescription,
+        skill: formSkill,
+        contentHtml: formContentHtml,
+        enrolledStudents: students.map((s) => s._id) // auto enroll student roster
+      });
+      alert(`Course "${formTitle}" deployed successfully!`);
+      setShowCreateModal(false);
+      onRefresh();
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Failed to create course.");
+    }
   }
 
-  const subjects = Object.keys(coursesBySubject);
+  async function handleUpdateCourseSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingCourse) return;
+    if (!formTitle || !formGradeLevel || !formSubject || !formChapterNumber) {
+      alert("Mandatory fields missing: Please enter Title, Grade, Subject, and Chapter Number.");
+      return;
+    }
+    try {
+      await api.patch(`/courses/${editingCourse._id}`, {
+        title: formTitle,
+        gradeLevel: formGradeLevel,
+        subject: formSubject,
+        semester: formSemester,
+        chapterNumber: Number(formChapterNumber),
+        description: formDescription,
+        skill: formSkill,
+        contentHtml: formContentHtml
+      });
+      alert(`Course "${formTitle}" updated successfully!`);
+      setEditingCourse(null);
+      setShowCreateModal(false);
+      onRefresh();
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Failed to update course.");
+    }
+  }
+
+  async function handleArchiveCourse(courseId: string) {
+    if (!confirm("Are you sure you want to archive this course chapter?")) return;
+    try {
+      await api.patch(`/courses/${courseId}`, { archived: true });
+      alert("Course archived successfully!");
+      onRefresh();
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Failed to archive course.");
+    }
+  }
 
   async function handleAssignStudent(courseId: string) {
     if (!selectedStudentId) {
@@ -304,171 +426,215 @@ function CourseLibraryView({
     }
   }
 
+  // Filter courses matching Grade and Semester
+  const filteredCourses = courses.filter((c) => {
+    if (c.archived) return false;
+    const matchGrade = String(c.gradeLevel || "1") === selectedGrade;
+    const matchSemester = String(c.semester || "1") === selectedSemester;
+    return matchGrade && matchSemester;
+  });
+
+  // Group by Subject
+  const coursesBySubject: Record<string, Record<string, any>[]> = {};
+  for (const course of filteredCourses) {
+    const sub = course.subject || "Mathematics";
+    if (!coursesBySubject[sub]) coursesBySubject[sub] = [];
+    coursesBySubject[sub].push(course);
+  }
+
+  const subjects = Object.keys(coursesBySubject);
+
   return (
     <div className="space-y-6">
       <Card>
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-secondary">LMS Workspace</p>
-            <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Course & Curriculum Library</h2>
-            <p className="mt-2 max-w-3xl text-sm text-slate-600">
+            <p className="text-xs font-bold uppercase tracking-widest text-indigo-650">Curriculum OS Workspace</p>
+            <h2 className="mt-1 text-2xl font-black text-ink">Course & Chapter Library</h2>
+            <p className="mt-2 max-w-3xl text-sm text-slate-600 font-medium">
               {role === "student"
-                ? "View your assigned subjects, learning progress, dynamic astrophysics metrics, and molecular modules."
-                : "Manage syllabus libraries, deploy lessons, and assign courses grade-wise or student-wise."}
+                ? "Explore your assigned interactive chapters, physical simulation sandboxes, and learning resources."
+                : "Manage standard course chapters, edit experiential widgets, and assign syllabus materials grade-wide."}
             </p>
           </div>
-          {(role === "admin" || role === "teacher") && (
-            <button className="btn-primary flex items-center gap-2 self-start lg:self-center" onClick={onNew}>
-              <Plus size={16} />
-              New Course
+          {(role === "admin" || role === "org_admin" || role === "superadmin" || role === "teacher") && (
+            <button className="btn-primary flex items-center gap-2 self-start lg:self-center shadow-md" onClick={openCreate}>
+              <Plus size={16} /> Deploy New Chapter
             </button>
           )}
         </div>
       </Card>
 
-      {/* Grade Level Selector Tabs (Admin/Teacher only) */}
-      {(role === "admin" || role === "teacher") && (
-        <div className="flex flex-wrap gap-2 rounded-lg bg-slate-100 p-2 border border-slate-200">
-          {[
-            { id: "all", label: "All Grades" },
-            { id: "KG", label: "Kindergarten (KG)" },
-            { id: "3", label: "Elementary (Grade 3)" },
-            { id: "7", label: "Middle (Grade 7)" },
-            { id: "11", label: "High School (Grade 11/12)" }
-          ].map((tab) => (
+      {/* Grade Level Selector Tabs (1 - 12) */}
+      <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100/80 p-1.5 border border-slate-200 shadow-soft overflow-x-auto">
+        {Array.from({ length: 12 }).map((_, i) => {
+          const num = String(i + 1);
+          const isActive = selectedGrade === num;
+          return (
             <button
-              key={tab.id}
-              onClick={() => setSelectedGrade(tab.id)}
-              className={`px-4 py-2 text-sm font-semibold rounded-md transition-all duration-200 ${
-                selectedGrade === tab.id ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:bg-slate-200"
+              key={num}
+              onClick={() => setSelectedGrade(num)}
+              className={`flex-1 min-w-[75px] px-3 py-2.5 text-xs font-extrabold rounded-lg transition-all duration-200 ${
+                isActive
+                  ? "bg-slate-900 text-white shadow-md scale-[1.02]"
+                  : "text-slate-650 hover:bg-slate-200 hover:text-ink"
               }`}
             >
-              {tab.label}
+              Grade {num}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Semester Selector Bar */}
+      <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-soft flex flex-wrap items-center justify-between gap-3">
+        <span className="text-xs font-black uppercase text-slate-400 tracking-wider">Curriculum Semester Scope</span>
+        <div className="flex gap-2">
+          {[
+            { id: "1", label: "🍂 Semester 1" },
+            { id: "2", label: "❄️ Semester 2" },
+            { id: "3", label: "🌱 Semester 3" },
+            { id: "4", label: "☀️ Semester 4" }
+          ].map((sem) => (
+            <button
+              key={sem.id}
+              onClick={() => setSelectedSemester(sem.id)}
+              className={`px-4 py-2 text-xs font-bold rounded-lg border transition ${
+                selectedSemester === sem.id
+                  ? "bg-primary/5 border-indigo-250 text-indigo-700 shadow-sm"
+                  : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {sem.label}
             </button>
           ))}
         </div>
-      )}
+      </div>
 
       {/* Render Subject Groups */}
       {subjects.length === 0 ? (
-        <Card>
-          <div className="py-12 text-center">
+        <Card className="border border-dashed border-slate-250">
+          <div className="py-16 text-center space-y-4">
             <BookOpen className="mx-auto text-slate-300" size={48} />
-            <p className="mt-4 text-slate-500 font-medium">No courses are assigned to this grade level.</p>
+            <h4 className="text-sm font-bold text-slate-700">No Course Chapters Deployed</h4>
+            <p className="text-xs text-slate-500 font-medium max-w-sm mx-auto leading-normal">
+              There are no interactive chapters active for Grade {selectedGrade} during Semester {selectedSemester} yet.
+            </p>
+            {(role === "admin" || role === "org_admin" || role === "superadmin" || role === "teacher") && (
+              <button onClick={openCreate} className="btn-secondary text-xs font-black">
+                Deploy First Chapter
+              </button>
+            )}
           </div>
         </Card>
       ) : (
         subjects.map((subject) => (
           <div key={subject} className="space-y-4">
-            <h3 className="text-lg font-black text-slate-900 border-l-4 border-primary pl-3 tracking-wide uppercase">
-              {subject} Courses
+            <h3 className="text-base font-black text-ink border-l-4 border-indigo-650 pl-3 tracking-wide uppercase">
+              {subject}
             </h3>
             <div className="grid gap-6 md:grid-cols-2">
               {coursesBySubject[subject].map((course) => {
-                const colorScheme =
-                  subject.toLowerCase() === "mathematics"
-                    ? "from-purple-500 to-indigo-600 border-purple-100"
-                    : "from-emerald-500 to-teal-600 border-emerald-100";
-
                 const enrolledCount = Array.isArray(course.enrolledStudents) ? course.enrolledStudents.length : 0;
-
                 return (
                   <div
                     key={course._id}
-                    className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft transition-all duration-300 hover:shadow-medium"
+                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft transition-all duration-300 hover:shadow-medium flex flex-col justify-between"
                   >
-                    {/* Glowing Header Cover */}
-                    <div className={`bg-gradient-to-r ${colorScheme} p-6 text-white`}>
+                    {/* Cover Header */}
+                    <div className="bg-gradient-to-r from-slate-950 to-slate-900 p-6 text-white relative">
                       <div className="flex items-start justify-between">
-                        <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
-                          Grade {course.gradeLevel}
+                        <span className="rounded bg-primary-dark/80 border border-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                          Grade {course.gradeLevel} · Semester {course.semester}
                         </span>
-                        <span className="flex items-center gap-1 text-xs font-semibold bg-white/10 px-2.5 py-1 rounded backdrop-blur-sm">
-                          <Award size={14} />
-                          Skill Focus: {course.skill}
+                        <span className="text-[10px] font-black uppercase bg-white/10 px-2 py-0.5 rounded">
+                          {course.skill || "Core Skill"}
                         </span>
                       </div>
-                      <h4 className="mt-4 text-xl font-black tracking-tight">{course.title}</h4>
-                      <p className="mt-2 text-xs text-white/90 leading-relaxed max-w-md font-medium">
-                        {course.description || "Core curricular material, assignments, and learning resources."}
+                      <h4 className="mt-4 text-lg font-black tracking-tight leading-snug">
+                        Chapter {course.chapterNumber}: {course.title}
+                      </h4>
+                      <p className="mt-2 text-xs text-slate-350 leading-relaxed font-medium">
+                        {course.description || "Interactive constructivist lesson blueprint, physical modules, and self-checks."}
                       </p>
                     </div>
 
-                    {/* Syllabus Detail Info */}
-                    <div className="p-6 space-y-4">
-                      <div className="space-y-2">
-                        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Chapters & Units</p>
-                        {Array.isArray(course.units) && course.units.length > 0 ? (
-                          <div className="space-y-2">
-                            {course.units.map((unit: any, idx: number) => (
-                              <div key={idx} className="rounded bg-slate-50 p-3 text-sm border border-slate-100">
-                                <div className="flex justify-between font-semibold text-slate-800">
-                                  <span>
-                                    {idx + 1}. {unit.title}
-                                  </span>
-                                  <span className="text-xs text-slate-500 font-medium">
-                                    {unit.lessons?.length || 0} modules
-                                  </span>
-                                </div>
-                                <p className="mt-1 text-xs text-slate-500">{unit.description}</p>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="text-xs text-slate-500 font-medium">No chapters published yet.</p>
-                        )}
-                      </div>
-
-                      {/* Enrollment status */}
-                      {(role === "admin" || role === "teacher") && (
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500 border-t border-slate-100 pt-3">
+                    {/* Footer / Roster Controls */}
+                    <div className="p-5 space-y-4">
+                      {/* Enrolled Students count */}
+                      {(role === "admin" || role === "org_admin" || role === "superadmin" || role === "teacher") && (
+                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500 border-b pb-3 border-slate-100">
                           <span className="flex items-center gap-1.5">
-                            <Users size={15} className="text-slate-400" />
-                            {enrolledCount} {enrolledCount === 1 ? "student" : "students"} assigned
+                            <Users size={14} className="text-slate-400" />
+                            {enrolledCount} {enrolledCount === 1 ? "student" : "students"} enrolled
                           </span>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => openEdit(course)}
+                              className="text-slate-450 hover:text-slate-700 p-1"
+                              title="Edit Chapter Details"
+                            >
+                              <Edit size={14} />
+                            </button>
+                            <button
+                              onClick={() => handleArchiveCourse(course._id)}
+                              className="text-red-400 hover:text-red-650 p-1"
+                              title="Archive Chapter"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </div>
                       )}
 
-                      {/* Course Deployment Controls (Staff-only) */}
-                      {(role === "admin" || role === "teacher") && (
-                        <div className="border-t border-slate-100 pt-4 space-y-3">
+                      {/* Course HTML lesson preview badge if active */}
+                      {course.contentHtml && (
+                        <div className="bg-slate-50 border p-3 rounded-xl flex items-center gap-2">
+                          <CheckCircle size={15} className="text-emerald-500" />
+                          <span className="text-[10px] font-extrabold text-slate-600">Experiential Lesson Widget Wired</span>
+                        </div>
+                      )}
+
+                      {/* Individual/Grade Assignment (Staff-only) */}
+                      {(role === "admin" || role === "org_admin" || role === "superadmin" || role === "teacher") && (
+                        <div className="space-y-2 pt-2">
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleAssignGrade(course._id, course.gradeLevel)}
                               disabled={isAssigning}
-                              className="flex-1 py-2 text-xs font-bold text-primary border border-primary/20 rounded hover:bg-primary/5 transition duration-200"
+                              className="flex-1 py-2 text-[10px] font-extrabold text-indigo-650 border border-indigo-200 rounded-lg hover:bg-primary/5/50 transition"
                             >
-                              Assign to Grade {course.gradeLevel}
+                              Assign Grade {course.gradeLevel}
                             </button>
                             <button
                               onClick={() => setAssigningCourseId(assigningCourseId === course._id ? null : course._id)}
                               disabled={isAssigning}
-                              className="flex-1 py-2 text-xs font-bold text-white bg-slate-900 rounded hover:bg-slate-850 transition duration-250"
+                              className="flex-1 py-2 text-[10px] font-extrabold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition"
                             >
-                              Individual Assign
+                              Roster Assign
                             </button>
                           </div>
 
                           {assigningCourseId === course._id && (
-                            <div className="bg-slate-50 p-3 rounded-lg border border-slate-150 space-y-2">
-                              <p className="text-xs font-bold text-slate-700">Select Student</p>
+                            <div className="bg-slate-50 p-3 rounded-xl border border-slate-150 space-y-2">
+                              <p className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Select Student</p>
                               <div className="flex gap-2">
                                 <select
                                   value={selectedStudentId}
                                   onChange={(e) => setSelectedStudentId(e.target.value)}
-                                  className="flex-1 text-xs border border-slate-300 rounded p-1.5 bg-white text-slate-700 focus:outline-none"
+                                  className="flex-1 text-xs border border-slate-350 rounded p-1.5 bg-white text-slate-850"
                                 >
                                   <option value="">-- Choose Student --</option>
                                   {students?.map((s) => (
                                     <option key={s._id} value={s._id}>
-                                      {s.studentId} - {s.userId?.name || "Student"} (Grade {s.gradeLevel})
+                                      {s.studentId} - {s.fullName || "Student Roster"}
                                     </option>
                                   ))}
                                 </select>
                                 <button
                                   onClick={() => handleAssignStudent(course._id)}
                                   disabled={isAssigning}
-                                  className="px-3 text-xs font-bold text-white bg-primary rounded hover:bg-primary-dark transition duration-200"
+                                  className="px-3 text-xs font-bold text-white bg-primary-dark rounded-lg hover:bg-primary-dark transition"
                                 >
                                   Confirm
                                 </button>
@@ -484,6 +650,194 @@ function CourseLibraryView({
             </div>
           </div>
         ))
+      )}
+
+      {/* --- CREATE / EDIT COURSE MODAL --- */}
+      {(showCreateModal || editingCourse) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-2xl w-full max-w-5xl shadow-xl overflow-hidden border border-slate-100 transform scale-98 transition duration-200 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
+              <h3 className="font-extrabold text-ink">{editingCourse ? "Edit Course Chapter" : "Create New Course Chapter"}</h3>
+              <button onClick={() => { setShowCreateModal(false); setEditingCourse(null); }} className="text-slate-400 hover:text-slate-600 transition">
+                <X size={20} />
+              </button>
+            </div>
+            <form onSubmit={editingCourse ? handleUpdateCourseSubmit : handleCreateCourseSubmit} className="p-6 space-y-4">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Title *</label>
+                <input
+                  type="text"
+                  required
+                  value={formTitle}
+                  onChange={(e) => setFormTitle(e.target.value)}
+                  placeholder="e.g. Chapter 1: Alphabet Sounds & Blends"
+                  className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Grade Level *</label>
+                  <select
+                    value={formGradeLevel}
+                    onChange={(e) => setFormGradeLevel(e.target.value)}
+                    className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  >
+                    {Array.from({ length: 12 }).map((_, i) => (
+                      <option key={i} value={String(i + 1)}>
+                        Grade {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Semester *</label>
+                  <select
+                    value={formSemester}
+                    onChange={(e) => setFormSemester(e.target.value)}
+                    className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3">Semester 3</option>
+                    <option value="4">Semester 4</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Chapter Number *</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    value={formChapterNumber}
+                    onChange={(e) => setFormChapterNumber(parseInt(e.target.value))}
+                    className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Subject *</label>
+                <select
+                  value={formSubject}
+                  onChange={(e) => setFormSubject(e.target.value)}
+                  className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="English Language Arts">English Language Arts</option>
+                  <option value="Science">Science</option>
+                  <option value="Social Studies">Social Studies</option>
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Skill Focus</label>
+                <input
+                  type="text"
+                  value={formSkill}
+                  onChange={(e) => setFormSkill(e.target.value)}
+                  placeholder="e.g. Early Numeracy"
+                  className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white text-slate-700 focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Description</label>
+                <textarea
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder="Summarize course content and goals..."
+                  rows={2}
+                  className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between items-center mb-1">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Chapter HTML Content</label>
+                  <select
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) return;
+                      if (val === "math") {
+                        setFormContentHtml(`
+<div class="space-y-6 text-slate-800">
+  <div class="bg-primary-dark p-6 rounded-2xl text-white shadow-sm" style="background: linear-gradient(135deg, #4f46e5, #6366f1)">
+    <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded">Math Laboratory</span>
+    <h2 class="text-xl font-bold mt-2">Chapter Arithmetic: Constructing Numerical Grids</h2>
+  </div>
+  <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg">
+    <h3 class="text-xs uppercase text-slate-400 font-bold">Constructivist Inquiry Prompt</h3>
+    <p class="text-sm font-semibold mt-1">Can you model 4 groups of 5 blocks? Adjust the array sandbox grids below to see how columns multiply!</p>
+  </div>
+</div>
+                        `.trim());
+                      } else if (val === "science") {
+                        setFormContentHtml(`
+<div class="space-y-6 text-slate-800">
+  <div class="bg-emerald-650 p-6 rounded-2xl text-white shadow-sm" style="background: linear-gradient(135deg, #10b981, #14b8a6)">
+    <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded">Science Observation Sheet</span>
+    <h2 class="text-xl font-bold mt-2">Life Cycles: Observing Photosynthesis Seed Phases</h2>
+  </div>
+  <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg">
+    <h3 class="text-xs uppercase text-slate-400 font-bold">Observation Task</h3>
+    <p class="text-sm font-semibold mt-1">Examine standard botanical steps. Measure friction slide forces to observe kinetics in active settings.</p>
+  </div>
+</div>
+                        `.trim());
+                      } else if (val === "ela") {
+                        setFormContentHtml(`
+<div class="space-y-6 text-slate-800">
+  <div class="bg-amber-650 p-6 rounded-2xl text-white shadow-sm" style="background: linear-gradient(135deg, #f59e0b, #d97706)">
+    <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded">Language Arts & Early Literacy</span>
+    <h2 class="text-xl font-bold mt-2">Metaphors: Paint Visual Pictures With Simple Words</h2>
+  </div>
+  <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg">
+    <h3 class="text-xs uppercase text-slate-400 font-bold">Word Exploration</h3>
+    <p class="text-sm font-semibold mt-1">Type different sentences in the text analyzer sandbox to separate comparative similes from direct metaphors!</p>
+  </div>
+</div>
+                        `.trim());
+                      }
+                      e.target.value = ""; // reset selector
+                    }}
+                    className="text-xs border border-slate-300 rounded px-1.5 py-0.5 bg-white text-slate-650 focus:outline-none"
+                  >
+                    <option value="">-- Apply HTML Preset Template --</option>
+                    <option value="math">📐 Mathematics Grid Lab Template</option>
+                    <option value="science">🔬 Science Forces Observation Template</option>
+                    <option value="ela">📖 ELA Metaphor Explorer Template</option>
+                  </select>
+                </div>
+                <textarea
+                  value={formContentHtml}
+                  onChange={(e) => setFormContentHtml(e.target.value)}
+                  placeholder="Insert custom HTML lesson layout. Tailwind/Vanilla styles supported..."
+                  rows={6}
+                  className="w-full text-xs font-mono border border-slate-300 rounded-lg p-2.5 bg-slate-50 text-slate-850 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => { setShowCreateModal(false); setEditingCourse(null); }}
+                  className="flex-1 py-2.5 text-xs font-bold text-slate-650 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 text-xs font-bold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-sm"
+                >
+                  {editingCourse ? "Save Changes" : "Create Chapter"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

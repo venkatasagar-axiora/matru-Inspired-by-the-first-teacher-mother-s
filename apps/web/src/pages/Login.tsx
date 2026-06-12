@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GraduationCap } from "lucide-react";
+import { Heart, Sparkles, BookOpen, Users } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -24,10 +24,13 @@ export function Login() {
       await login(values.email, values.password);
     } catch {
       // Demo offline mode fallback: dynamically infer permissions and naming from email prefixes
-      let inferredRole = "admin";
+      let inferredRole = "org_admin";
       let inferredName = "Demo Admin";
       
-      if (values.email.toLowerCase().includes("teacher")) {
+      if (values.email.toLowerCase().includes("superadmin")) {
+        inferredRole = "superadmin";
+        inferredName = "Platform Admin";
+      } else if (values.email.toLowerCase().includes("teacher")) {
         inferredRole = "teacher";
         inferredName = "Dr. Elena Hart";
       } else if (values.email.toLowerCase().includes("student")) {
@@ -53,55 +56,86 @@ export function Login() {
   }
 
   return (
-    <main className="grid min-h-screen overflow-x-hidden bg-surface lg:grid-cols-[1.1fr_0.9fr]">
-      <section className="w-full min-w-0 overflow-hidden bg-white p-6 sm:p-8 lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-white">
-            <GraduationCap size={28} />
+    <main className="grid min-h-screen overflow-x-hidden lg:grid-cols-[1.1fr_0.9fr]">
+      {/* Hero Panel */}
+      <section className="relative w-full min-w-0 overflow-hidden bg-gradient-to-br from-primary-dark via-primary to-primary-light p-8 text-white lg:flex lg:flex-col lg:justify-between lg:p-14">
+        {/* Subtle decorative elements */}
+        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
+        <div className="absolute bottom-20 -left-16 h-56 w-56 rounded-full bg-secondary/10 blur-3xl" />
+
+        {/* Logo */}
+        <div className="relative flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm shadow-lg">
+            <Heart size={26} className="text-white" />
           </div>
           <div>
-            <p className="text-lg font-extrabold text-slate-950">K12 Platform</p>
-            <p className="text-sm text-slate-500">Unified school operations</p>
+            <p className="text-xl font-extrabold tracking-tight">Matru</p>
+            <p className="text-[11px] text-white/60 font-medium italic tracking-wide">Inspired by the first teacher 'Mother'</p>
           </div>
         </div>
-        <div className="my-10 w-full max-w-[320px] sm:my-12 sm:max-w-2xl">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">Global-standard EdTech platform</p>
-          <h1 className="w-full break-words text-xl font-extrabold leading-snug text-slate-950 sm:text-4xl sm:leading-tight md:text-6xl">
-            School management, LMS, and analytics in one operating system.
+
+        {/* Hero Copy */}
+        <div className="relative my-12 w-full max-w-lg lg:my-0">
+          <h1 className="font-serif text-3xl font-bold leading-tight sm:text-4xl md:text-5xl lg:text-[3.2rem] lg:leading-[1.15]">
+            Where knowledge begins with care.
           </h1>
-          <p className="mt-5 w-full break-words text-sm leading-6 text-slate-600 sm:max-w-xl sm:text-lg sm:leading-8">
-            Built for administrators, teachers, students, and parents with SIS workflows, attendance, courses, gradebook,
-            communication, schedules, and at-risk analytics.
+          <p className="mt-6 text-base leading-relaxed text-white/70 sm:text-lg max-w-md">
+            A learning space built with warmth, clarity, and purpose — for administrators, teachers, students, and families.
           </p>
         </div>
-        <div className="grid gap-3 text-sm text-slate-600 sm:grid-cols-3">
-          <span className="rounded-lg bg-surface p-4">OEA-style KPI dashboards</span>
-          <span className="rounded-lg bg-surface p-4">Teamster-inspired data discipline</span>
-          <span className="rounded-lg bg-surface p-4">Modern MERN LMS core</span>
+
+        {/* Feature chips */}
+        <div className="relative grid gap-3 text-sm sm:grid-cols-3">
+          <div className="flex items-center gap-2.5 rounded-xl bg-white/10 backdrop-blur-sm px-4 py-3 text-white/80">
+            <Sparkles size={16} className="shrink-0 text-accent" />
+            <span className="font-medium">Intelligent dashboards</span>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-xl bg-white/10 backdrop-blur-sm px-4 py-3 text-white/80">
+            <BookOpen size={16} className="shrink-0 text-accent" />
+            <span className="font-medium">Guided course paths</span>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-xl bg-white/10 backdrop-blur-sm px-4 py-3 text-white/80">
+            <Users size={16} className="shrink-0 text-accent" />
+            <span className="font-medium">Family-connected</span>
+          </div>
         </div>
       </section>
-      <section className="w-full min-w-0 overflow-hidden p-4 sm:flex sm:items-center sm:justify-center sm:p-6">
-        <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-2xl font-extrabold text-slate-950">Sign in</h2>
-          <p className="mt-1 w-full max-w-[280px] break-words text-sm leading-6 text-slate-500 sm:max-w-full">
-            Use your school identity to continue. Demo mode opens if the API is offline.
+
+      {/* Sign-in Form Panel */}
+      <section className="w-full min-w-0 overflow-hidden bg-surface p-4 sm:flex sm:items-center sm:justify-center sm:p-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-8 shadow-card animate-fade-in">
+          <h2 className="text-2xl font-extrabold text-ink">Welcome back</h2>
+          <p className="mt-1.5 w-full max-w-[300px] break-words text-sm leading-relaxed text-ink-light/70 sm:max-w-full">
+            Sign in with your credentials to continue. Demo mode activates if the API is offline.
           </p>
-          <div className="mt-6 space-y-4">
-            <label className="block text-sm font-semibold text-slate-700">
-              Email
-              <input className="field mt-1" type="email" placeholder="email@school.example" {...bind("email")} />
+          <div className="mt-7 space-y-5">
+            <label className="block text-sm font-semibold text-ink-light">
+              Email address
+              <input className="field mt-1.5" type="email" placeholder="you@institution.edu" {...bind("email")} />
             </label>
-            <label className="block text-sm font-semibold text-slate-700">
+            <label className="block text-sm font-semibold text-ink-light">
               Password
-              <input className="field mt-1" type="password" placeholder="••••••••" {...bind("password")} />
+              <input className="field mt-1.5" type="password" placeholder="••••••••" {...bind("password")} />
             </label>
           </div>
           {formState.errors.email || formState.errors.password ? (
-            <p className="mt-3 text-sm text-danger">Enter a valid email and a password with at least 8 characters.</p>
+            <p className="mt-3 text-sm font-medium text-danger">Enter a valid email and a password with at least 8 characters.</p>
           ) : null}
-          <button className="btn-primary mt-6 w-full" disabled={formState.isSubmitting}>
-            Sign in
+          <button className="btn-primary mt-7 w-full" disabled={formState.isSubmitting}>
+            {formState.isSubmitting ? "Signing in..." : "Sign in"}
           </button>
+          <div className="mt-6 text-center border-t border-slate-100 pt-5">
+            <p className="text-xs text-ink-light/60">
+              Don't have an organization account?{" "}
+              <button
+                type="button"
+                onClick={() => navigate("/onboarding")}
+                className="font-bold text-primary hover:text-primary-dark hover:underline transition-colors duration-200"
+              >
+                Create your Matru workspace
+              </button>
+            </p>
+          </div>
         </form>
       </section>
     </main>

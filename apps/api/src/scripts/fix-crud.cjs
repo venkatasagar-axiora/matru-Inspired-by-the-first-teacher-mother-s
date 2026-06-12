@@ -1,0 +1,12 @@
+const fs = require('fs');
+let c = fs.readFileSync('e:/K12/apps/api/src/routes/crud.ts', 'utf8');
+c = c.replaceAll('authorize("admin")', 'authorize("org_admin")');
+c = c.replaceAll('authorize("admin", "teacher")', 'authorize("org_admin", "coordinator", "teacher")');
+c = c.replaceAll('authorize("admin", "teacher", "student", "parent")', 'authorize("org_admin", "coordinator", "teacher", "student", "parent")');
+c = c.replaceAll('authorize("student", "admin")', 'authorize("student", "org_admin")');
+c = c.replaceAll('role === "admin"', 'role === "org_admin"');
+c = c.replaceAll('"admin" | "teacher" | "student" | "parent"', '"org_admin" | "coordinator" | "teacher" | "student" | "parent" | "proctor"');
+c = c.replaceAll('Nalanda Academic Institution', 'Learning Management System');
+c = c.replaceAll('K12 Platform', 'LMS Platform');
+fs.writeFileSync('e:/K12/apps/api/src/routes/crud.ts', c);
+console.log('Done');

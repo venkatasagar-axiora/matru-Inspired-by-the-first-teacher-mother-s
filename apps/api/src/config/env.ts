@@ -17,6 +17,15 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().default("K12 Platform <noreply@school.example>")
+}).refine((data) => {
+  if (data.NODE_ENV === "production") {
+    return data.JWT_ACCESS_SECRET !== "dev-access-secret-change-me" &&
+           data.JWT_REFRESH_SECRET !== "dev-refresh-secret-change-me";
+  }
+  return true;
+}, {
+  message: "In production mode, JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be explicitly set and cannot be the default development values.",
+  path: ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"]
 });
 
 export const env = envSchema.parse(process.env);
