@@ -1,4 +1,4 @@
-# K12 Education Platform
+# Matru Ed Tech Monitoring Platform
 
 A unified school management, LMS, communication, and analytics platform built from the best architectural ideas in:
 
@@ -31,12 +31,6 @@ This machine-friendly mode starts an embedded in-memory MongoDB and seeds demo r
 npm run dev:memory
 ```
 
-Demo users:
-
-- `admin@school.example` / `password123`
-- `teacher@school.example` / `password123`
-- `student@school.example` / `password123`
-- `parent@school.example` / `password123`
 
 Data in memory mode resets when the API process stops. For persistent data, install MongoDB locally and use `MONGODB_URI` from `.env`.
 
