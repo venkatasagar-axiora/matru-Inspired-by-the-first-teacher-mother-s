@@ -22,6 +22,12 @@ import {
     Building2,
     Trophy,
     BarChart3,
+    Search,
+    Plus,
+    Eye,
+    MoreVertical,
+    Filter,
+    ChevronDown,
 } from 'lucide-react';
 
 // Interfaces
@@ -77,76 +83,203 @@ interface Skill {
     percentage: number;
 }
 
-// Mock Data
-const studentData: Student = {
-    id: 'STU-2024-001',
-    name: 'Emma Thompson',
-    admissionNo: 'ADM-2024-0042',
-    rollNo: '24-101',
-    class: '10',
-    section: 'A',
-    house: 'Apollo',
-    academicYear: '2024-2025',
-    status: 'Active',
-    avatar: 'https://images.unsplash.com/photo-1494790108372-be9c29b29330?w=400&h=400&fit=crop&crop=face&auto=format',
-    fatherName: 'Robert Thompson',
-    motherName: 'Sarah Thompson',
-    phone: '+1 (555) 123-4567',
-    email: 'emma.thompson@matru.edu',
-    guardian: 'Robert Thompson',
-    address: '123 Oakwood Drive, Springfield, IL 62704',
-    emergencyContact: '+1 (555) 987-6543',
-};
-
-const initialSubjects: Subject[] = [
-    { name: 'Mathematics', internal: 45, external: 48, total: 93, grade: 'A+', status: 'Pass' },
-    { name: 'Science', internal: 42, external: 45, total: 87, grade: 'A', status: 'Pass' },
-    { name: 'English', internal: 38, external: 40, total: 78, grade: 'B+', status: 'Pass' },
-    { name: 'History', internal: 35, external: 38, total: 73, grade: 'B', status: 'Pass' },
-    { name: 'Computer Science', internal: 44, external: 46, total: 90, grade: 'A', status: 'Pass' },
-    { name: 'Social Studies', internal: 32, external: 35, total: 67, grade: 'C+', status: 'Pass' },
-    { name: 'Languages', internal: 40, external: 39, total: 79, grade: 'B+', status: 'Pass' },
+// Mock Students List Data
+const studentsList: Student[] = [
+    {
+        id: 'STU-2024-001',
+        name: 'Eleanor Pena',
+        admissionNo: 'ADM-2024-0001',
+        rollNo: '#01',
+        class: '01',
+        section: 'A',
+        house: 'Apollo',
+        academicYear: '2024-2025',
+        status: 'Active',
+        avatar: 'https://images.unsplash.com/photo-1494790108372-be9c29b29330?w=400&h=400&fit=crop&crop=face&auto=format',
+        fatherName: 'Robert Pena',
+        motherName: 'Sarah Pena',
+        phone: '+123 6988567',
+        email: 'eleanor.pena@matru.edu',
+        guardian: 'Robert Pena',
+        address: 'TA-107 Newyork',
+        emergencyContact: '+123 6988567',
+    },
+    {
+        id: 'STU-2024-002',
+        name: 'Jessica Rose',
+        admissionNo: 'ADM-2024-0002',
+        rollNo: '#10',
+        class: '02',
+        section: 'B',
+        house: 'Apollo',
+        academicYear: '2024-2025',
+        status: 'Active',
+        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop&crop=face&auto=format',
+        fatherName: 'John Rose',
+        motherName: 'Emily Rose',
+        phone: '+123 8988569',
+        email: 'jessica.rose@matru.edu',
+        guardian: 'John Rose',
+        address: 'TA-107 Newyork',
+        emergencyContact: '+123 8988569',
+    },
+    {
+        id: 'STU-2024-003',
+        name: 'Jenny Wilson',
+        admissionNo: 'ADM-2024-0003',
+        rollNo: '#04',
+        class: '01',
+        section: 'A',
+        house: 'Apollo',
+        academicYear: '2024-2025',
+        status: 'Active',
+        avatar: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400&h=400&fit=crop&crop=face&auto=format',
+        fatherName: 'Michael Wilson',
+        motherName: 'Emma Wilson',
+        phone: '+123 7988566',
+        email: 'jenny.wilson@matru.edu',
+        guardian: 'Michael Wilson',
+        address: 'Australia, Sydney',
+        emergencyContact: '+123 7988566',
+    },
+    {
+        id: 'STU-2024-004',
+        name: 'Guy Hawkins',
+        admissionNo: 'ADM-2024-0004',
+        rollNo: '#03',
+        class: '02',
+        section: 'B',
+        house: 'Apollo',
+        academicYear: '2024-2025',
+        status: 'Active',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face&auto=format',
+        fatherName: 'David Hawkins',
+        motherName: 'Lisa Hawkins',
+        phone: '+123 5988565',
+        email: 'guy.hawkins@matru.edu',
+        guardian: 'David Hawkins',
+        address: 'Australia, Sydney',
+        emergencyContact: '+123 5988565',
+    },
+    {
+        id: 'STU-2024-005',
+        name: 'Jacob Jones',
+        admissionNo: 'ADM-2024-0005',
+        rollNo: '#15',
+        class: '04',
+        section: 'C',
+        house: 'Apollo',
+        academicYear: '2024-2025',
+        status: 'Active',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=face&auto=format',
+        fatherName: 'William Jones',
+        motherName: 'Mary Jones',
+        phone: '+123 9988568',
+        email: 'jacob.jones@matru.edu',
+        guardian: 'William Jones',
+        address: 'Australia, Sydney',
+        emergencyContact: '+123 9988568',
+    },
+    {
+        id: 'STU-2024-006',
+        name: 'Jane Cooper',
+        admissionNo: 'ADM-2024-0006',
+        rollNo: '#01',
+        class: '04',
+        section: 'C',
+        house: 'Apollo',
+        academicYear: '2024-2025',
+        status: 'Active',
+        avatar: 'https://images.unsplash.com/photo-1494790108372-be9c29b29330?w=400&h=400&fit=crop&crop=face&auto=format',
+        fatherName: 'James Cooper',
+        motherName: 'Patricia Cooper',
+        phone: '+123 6988566',
+        email: 'jane.cooper@matru.edu',
+        guardian: 'James Cooper',
+        address: 'Australia, Sydney',
+        emergencyContact: '+123 6988566',
+    },
+    {
+        id: 'STU-2024-007',
+        name: 'Floyd Miles',
+        admissionNo: 'ADM-2024-0007',
+        rollNo: '#11',
+        class: '01',
+        section: 'A',
+        house: 'Apollo',
+        academicYear: '2024-2025',
+        status: 'Active',
+        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face&auto=format',
+        fatherName: 'Charles Miles',
+        motherName: 'Linda Miles',
+        phone: '+123 5988569',
+        email: 'floyd.miles@matru.edu',
+        guardian: 'Charles Miles',
+        address: 'TA-107 Newyork',
+        emergencyContact: '+123 5988569',
+    },
 ];
 
-const achievements: Achievement[] = [
-    { title: 'Science Olympiad' },
-    { title: 'Coding Contest Winner' },
-    { title: 'Perfect Attendance' },
-    { title: 'Best Project Award' },
-];
+// Mock Data for Report Card
+const getStudentReportData = (student: Student) => {
+    const subjects: Subject[] = [
+        { name: 'Mathematics', internal: 45, external: 48, total: 93, grade: 'A+', status: 'Pass' },
+        { name: 'Science', internal: 42, external: 45, total: 87, grade: 'A', status: 'Pass' },
+        { name: 'English', internal: 38, external: 40, total: 78, grade: 'B+', status: 'Pass' },
+        { name: 'History', internal: 35, external: 38, total: 73, grade: 'B', status: 'Pass' },
+        { name: 'Computer Science', internal: 44, external: 46, total: 90, grade: 'A', status: 'Pass' },
+        { name: 'Social Studies', internal: 32, external: 35, total: 67, grade: 'C+', status: 'Pass' },
+        { name: 'Languages', internal: 40, external: 39, total: 79, grade: 'B+', status: 'Pass' },
+    ];
 
-const teacher: Teacher = {
-    name: 'Dr. Sarah Johnson',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face&auto=format',
-    remarks: [
-        'Excellent understanding of concepts.',
-        'Needs more participation in classroom discussions.',
-        'Strong analytical thinking.',
-        'Keep improving communication skills.',
-    ],
+    const achievements: Achievement[] = [
+        { title: 'Science Olympiad' },
+        { title: 'Coding Contest Winner' },
+        { title: 'Perfect Attendance' },
+        { title: 'Best Project Award' },
+    ];
+
+    const teacher: Teacher = {
+        name: 'Dr. Sarah Johnson',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face&auto=format',
+        remarks: [
+            'Excellent understanding of concepts.',
+            'Needs more participation in classroom discussions.',
+            'Strong analytical thinking.',
+            'Keep improving communication skills.',
+        ],
+    };
+
+    const attendance: Attendance = {
+        present: 82,
+        absent: 4,
+        late: 6,
+        medicalLeave: 8,
+        total: 100,
+    };
+
+    const skills: Skill[] = [
+        { name: 'Communication', percentage: 85 },
+        { name: 'Leadership', percentage: 78 },
+        { name: 'Problem Solving', percentage: 92 },
+        { name: 'Creativity', percentage: 88 },
+        { name: 'Team Work', percentage: 90 },
+    ];
+
+    return { subjects, achievements, teacher, attendance, skills };
 };
 
-const attendance: Attendance = {
-    present: 82,
-    absent: 4,
-    late: 6,
-    medicalLeave: 8,
-    total: 100,
-};
-
-const skills: Skill[] = [
-    { name: 'Communication', percentage: 85 },
-    { name: 'Leadership', percentage: 78 },
-    { name: 'Problem Solving', percentage: 92 },
-    { name: 'Creativity', percentage: 88 },
-    { name: 'Team Work', percentage: 90 },
-];
-
-const ReportCardView: React.FC = () => {
-    const [subjects, setSubjects] = useState<Subject[]>(initialSubjects);
+// Report Card Component
+const ReportCardView: React.FC<{ student: Student; onBack: () => void }> = ({ student, onBack }) => {
+    const [subjects, setSubjects] = useState<Subject[]>(() => {
+        const data = getStudentReportData(student);
+        return data.subjects;
+    });
     const [isEditing, setIsEditing] = useState(false);
-    const [editData, setEditData] = useState<Subject[]>(initialSubjects);
+    const [editData, setEditData] = useState<Subject[]>(subjects);
     const [showPrintModal, setShowPrintModal] = useState(false);
+
+    const { achievements, teacher, attendance, skills } = getStudentReportData(student);
 
     const getGradeColor = (grade: string) => {
         const colors: Record<string, string> = {
@@ -279,7 +412,7 @@ const ReportCardView: React.FC = () => {
                 borderBottom: '3px solid #1e3a8a'
             }}>
                 <h2 style={{ margin: '0', fontSize: '24px', color: '#1e3a8a', fontWeight: 'bold' }}>📜 ANNUAL REPORT CARD</h2>
-                <p style={{ margin: '5px 0 0', fontSize: '14px', color: '#78350f' }}>Academic Year: {studentData.academicYear}</p>
+                <p style={{ margin: '5px 0 0', fontSize: '14px', color: '#78350f' }}>Academic Year: {student.academicYear}</p>
             </div>
 
             {/* Student Info - Colorful */}
@@ -299,7 +432,7 @@ const ReportCardView: React.FC = () => {
                     borderLeft: '4px solid #3b82f6'
                 }}>
                     <p style={{ margin: '0', fontSize: '11px', color: '#6b7280', fontWeight: 'bold' }}>STUDENT NAME</p>
-                    <p style={{ margin: '5px 0 0', fontSize: '16px', fontWeight: 'bold', color: '#1e3a8a' }}>{studentData.name}</p>
+                    <p style={{ margin: '5px 0 0', fontSize: '16px', fontWeight: 'bold', color: '#1e3a8a' }}>{student.name}</p>
                 </div>
                 <div style={{
                     background: 'linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%)',
@@ -308,7 +441,7 @@ const ReportCardView: React.FC = () => {
                     borderLeft: '4px solid #8b5cf6'
                 }}>
                     <p style={{ margin: '0', fontSize: '11px', color: '#6b7280', fontWeight: 'bold' }}>ROLL NO & CLASS</p>
-                    <p style={{ margin: '5px 0 0', fontSize: '16px', fontWeight: 'bold', color: '#1e3a8a' }}>{studentData.rollNo} • {studentData.class}-{studentData.section}</p>
+                    <p style={{ margin: '5px 0 0', fontSize: '16px', fontWeight: 'bold', color: '#1e3a8a' }}>{student.rollNo} • {student.class}-{student.section}</p>
                 </div>
                 <div style={{
                     background: 'linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%)',
@@ -317,7 +450,7 @@ const ReportCardView: React.FC = () => {
                     borderLeft: '4px solid #10b981'
                 }}>
                     <p style={{ margin: '0', fontSize: '11px', color: '#6b7280', fontWeight: 'bold' }}>ADMISSION NO</p>
-                    <p style={{ margin: '5px 0 0', fontSize: '16px', fontWeight: 'bold', color: '#1e3a8a' }}>{studentData.admissionNo}</p>
+                    <p style={{ margin: '5px 0 0', fontSize: '16px', fontWeight: 'bold', color: '#1e3a8a' }}>{student.admissionNo}</p>
                 </div>
             </div>
 
@@ -448,11 +581,12 @@ const ReportCardView: React.FC = () => {
                             margin: '0',
                             fontSize: '24px',
                             fontWeight: 'bold',
-                            color: isPass ? '#16a34a' : '#dc2626', // Green for PASS, Red for FAIL
+                            color: isPass ? '#16a34a' : '#dc2626',
                         }}
                     >
                         {isPass ? 'PASS' : 'FAIL'}
-                    </p>          <p style={{ margin: '5px 0 0', fontSize: '11px', color: '#6b7280' }}>Overall Status</p>
+                    </p>
+                    <p style={{ margin: '5px 0 0', fontSize: '11px', color: '#6b7280' }}>Overall Status</p>
                 </div>
             </div>
 
@@ -529,7 +663,7 @@ const ReportCardView: React.FC = () => {
                         margin: '0 auto'
                     }}>
                         <p style={{ margin: '0', fontWeight: 'bold', color: '#1e3a8a' }}>Parent/Guardian</p>
-                        <p style={{ margin: '5px 0 0', fontSize: '12px', color: '#6b7280' }}>{studentData.guardian}</p>
+                        <p style={{ margin: '5px 0 0', fontSize: '12px', color: '#6b7280' }}>{student.guardian}</p>
                     </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
@@ -587,9 +721,12 @@ const ReportCardView: React.FC = () => {
                         <p className="text-gray-500 text-sm md:text-base">Academic Performance & Detailed Progress Report</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <button className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        <button
+                            onClick={onBack}
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all text-sm font-medium text-gray-700 hover:bg-gray-50"
+                        >
                             <ArrowLeft className="w-4 h-4" />
-                            Back
+                            Back to Students
                         </button>
                         {!isEditing ? (
                             <button
@@ -630,10 +767,10 @@ const ReportCardView: React.FC = () => {
                             <div className="px-6 pb-6 relative">
                                 <div className="flex flex-col items-center -mt-12">
                                     <div className="relative">
-                                        {studentData.avatar ? (
+                                        {student.avatar ? (
                                             <img
-                                                src={studentData.avatar}
-                                                alt={studentData.name}
+                                                src={student.avatar}
+                                                alt={student.name}
                                                 className="w-24 h-24 rounded-full border-4 border-white shadow-lg object-cover"
                                                 onError={(e) => {
                                                     const target = e.target as HTMLImageElement;
@@ -644,35 +781,35 @@ const ReportCardView: React.FC = () => {
                                             />
                                         ) : null}
                                         <div
-                                            className={`w-24 h-24 rounded-full border-4 border-white shadow-lg bg-indigo-100 items-center justify-center ${studentData.avatar ? 'hidden' : 'flex'
+                                            className={`w-24 h-24 rounded-full border-4 border-white shadow-lg bg-indigo-100 items-center justify-center ${student.avatar ? 'hidden' : 'flex'
                                                 }`}
                                         >
                                             <span className="text-2xl font-bold text-indigo-600">
-                                                {studentData.name.split(' ').map(n => n[0]).join('')}
+                                                {student.name.split(' ').map(n => n[0]).join('')}
                                             </span>
                                         </div>
                                         <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-1 border-2 border-white">
                                             <BadgeCheck className="w-4 h-4 text-white" />
                                         </div>
                                     </div>
-                                    <h2 className="mt-4 text-xl font-bold text-gray-800">{studentData.name}</h2>
-                                    <p className="text-sm text-gray-500">Admission: {studentData.admissionNo}</p>
-                                    <p className="text-sm text-gray-500">Roll No: {studentData.rollNo}</p>
+                                    <h2 className="mt-4 text-xl font-bold text-gray-800">{student.name}</h2>
+                                    <p className="text-sm text-gray-500">Admission: {student.admissionNo}</p>
+                                    <p className="text-sm text-gray-500">Roll No: {student.rollNo}</p>
                                     <div className="flex flex-wrap items-center justify-center gap-3 mt-2 text-sm">
                                         <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full font-medium">
-                                            {studentData.class} - {studentData.section}
+                                            {student.class} - {student.section}
                                         </span>
                                         <span className="px-3 py-1 bg-purple-50 text-purple-600 rounded-full font-medium">
-                                            {studentData.house}
+                                            {student.house}
                                         </span>
                                     </div>
                                     <p className="text-sm text-gray-500 mt-1">
                                         <Calendar className="w-3 h-3 inline mr-1" />
-                                        {studentData.academicYear}
+                                        {student.academicYear}
                                     </p>
                                     <span className="mt-2 inline-flex items-center px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
                                         <BadgeCheck className="w-3 h-3 mr-1" />
-                                        {studentData.status}
+                                        {student.status}
                                     </span>
                                 </div>
 
@@ -707,29 +844,29 @@ const ReportCardView: React.FC = () => {
                             <div className="space-y-3">
                                 <div>
                                     <p className="text-xs text-gray-400">Father</p>
-                                    <p className="text-sm font-medium text-gray-700">{studentData.fatherName}</p>
+                                    <p className="text-sm font-medium text-gray-700">{student.fatherName}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-400">Mother</p>
-                                    <p className="text-sm font-medium text-gray-700">{studentData.motherName}</p>
+                                    <p className="text-sm font-medium text-gray-700">{student.motherName}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-400">Phone</p>
                                     <p className="text-sm font-medium text-gray-700 flex items-center gap-1">
                                         <Phone className="w-3 h-3 text-gray-400" />
-                                        {studentData.phone}
+                                        {student.phone}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-400">Email</p>
                                     <p className="text-sm font-medium text-gray-700 flex items-center gap-1">
                                         <Mail className="w-3 h-3 text-gray-400" />
-                                        {studentData.email}
+                                        {student.email}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-400">Guardian</p>
-                                    <p className="text-sm font-medium text-gray-700">{studentData.guardian}</p>
+                                    <p className="text-sm font-medium text-gray-700">{student.guardian}</p>
                                 </div>
                             </div>
                         </div>
@@ -745,25 +882,25 @@ const ReportCardView: React.FC = () => {
                                     <p className="text-xs text-gray-400">Email</p>
                                     <p className="text-sm font-medium text-gray-700 flex items-center gap-1">
                                         <Mail className="w-3 h-3 text-gray-400" />
-                                        {studentData.email}
+                                        {student.email}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-400">Phone</p>
                                     <p className="text-sm font-medium text-gray-700 flex items-center gap-1">
                                         <Phone className="w-3 h-3 text-gray-400" />
-                                        {studentData.phone}
+                                        {student.phone}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-400">Address</p>
-                                    <p className="text-sm font-medium text-gray-700">{studentData.address}</p>
+                                    <p className="text-sm font-medium text-gray-700">{student.address}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-400">Emergency Contact</p>
                                     <p className="text-sm font-medium text-gray-700 flex items-center gap-1">
                                         <Phone className="w-3 h-3 text-gray-400" />
-                                        {studentData.emergencyContact}
+                                        {student.emergencyContact}
                                     </p>
                                 </div>
                             </div>
@@ -846,7 +983,7 @@ const ReportCardView: React.FC = () => {
                         {/* Performance Summary Cards */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div className="bg-white rounded-2xl shadow-lg p-4 hover:shadow-xl transition-all duration-300 hover:scale-105">
-                                <p className="text-2xl font-bold text-indigo-600">91%</p>
+                                <p className="text-2xl font-bold text-indigo-600">{percentage}%</p>
                                 <p className="text-xs text-gray-500">Overall Percentage</p>
                             </div>
                             <div className="bg-white rounded-2xl shadow-lg p-4 hover:shadow-xl transition-all duration-300 hover:scale-105">
@@ -1102,4 +1239,145 @@ const ReportCardView: React.FC = () => {
     );
 };
 
-export default ReportCardView;
+// Students List Component
+const StudentsList: React.FC = () => {
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+
+    const filteredStudents = studentsList.filter(student =>
+        student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        student.rollNo.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    if (selectedStudent) {
+        return <ReportCardView student={selectedStudent} onBack={() => setSelectedStudent(null)} />;
+    }
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-4 md:p-6 lg:p-8">
+            <div className="max-w-7xl mx-auto">
+                {/* Header */}
+                <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl md:text-3xl font-bold text-gray-800 flex items-center gap-2">
+                            <Users className="w-8 h-8 text-indigo-600" />
+                            Students List
+                        </h1>
+                        <p className="text-gray-500 text-sm md:text-base">Home / Students</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        <button className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl shadow-sm hover:shadow-md hover:bg-indigo-700 transition-all text-sm font-medium">
+                            <Plus className="w-4 h-4" />
+                            Add Students
+                        </button>
+                    </div>
+                </div>
+
+                {/* Search and Filter Bar */}
+                <div className="bg-white rounded-2xl shadow-lg p-4 mb-6">
+                    <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="flex-1 relative">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                            <input
+                                type="text"
+                                placeholder="Search by name or roll"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-gray-50"
+                            />
+                        </div>
+                        <div className="flex gap-2">
+                            <button className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all text-sm font-medium text-gray-700">
+                                <Filter className="w-4 h-4" />
+                                Filter
+                                <ChevronDown className="w-4 h-4" />
+                            </button>
+                            <button className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-200 text-sm font-medium">
+                                <Calendar className="w-4 h-4" />
+                                Last 30 days
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Students Table */}
+                <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full">
+                            <thead>
+                                <tr className="bg-gradient-to-r from-indigo-50 to-blue-50 border-b border-gray-200">
+                                    <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">Name</th>
+                                    <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">Roll</th>
+                                    <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">Address</th>
+                                    <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">Class</th>
+                                    <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">Date of Birth</th>
+                                    <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">Phone</th>
+                                    <th className="text-center py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredStudents.map((student, index) => (
+                                    <tr
+                                        key={student.id}
+                                        className={`border-b border-gray-100 hover:bg-indigo-50/50 transition-colors duration-150 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
+                                            }`}
+                                    >
+                                        <td className="py-3 px-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-sm">
+                                                    {student.name.split(' ').map(n => n[0]).join('')}
+                                                </div>
+                                                <span className="text-sm font-medium text-gray-700">{student.name}</span>
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-4 text-sm text-gray-600">{student.rollNo}</td>
+                                        <td className="py-3 px-4 text-sm text-gray-600">{student.address}</td>
+                                        <td className="py-3 px-4">
+                                            <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-xs font-medium">
+                                                {student.class}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 px-4 text-sm text-gray-600">02/05/2001</td>
+                                        <td className="py-3 px-4 text-sm text-gray-600">{student.phone}</td>
+                                        <td className="py-3 px-4 text-center">
+                                            <button
+                                                onClick={() => setSelectedStudent(student)}
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors text-sm font-medium"
+                                            >
+                                                <Eye className="w-4 h-4" />
+                                                View
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Table Footer */}
+                    <div className="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <p className="text-sm text-gray-500">
+                            Showing {filteredStudents.length} of {studentsList.length} students
+                        </p>
+                        <div className="flex gap-2">
+                            <button className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+                                Previous
+                            </button>
+                            <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
+                                1
+                            </button>
+                            <button className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+                                2
+                            </button>
+                            <button className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default StudentsList;
