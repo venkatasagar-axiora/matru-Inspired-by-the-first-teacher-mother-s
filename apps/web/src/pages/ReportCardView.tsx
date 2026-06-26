@@ -89,8 +89,8 @@ const studentsList: Student[] = [
         id: 'STU-2024-001',
         name: 'Eleanor Pena',
         admissionNo: 'ADM-2024-0001',
-        rollNo: '#01',
-        class: '01',
+        rollNo: '24-101',
+        class: '10 - A',
         section: 'A',
         house: 'Apollo',
         academicYear: '2024-2025',
@@ -108,8 +108,8 @@ const studentsList: Student[] = [
         id: 'STU-2024-002',
         name: 'Jessica Rose',
         admissionNo: 'ADM-2024-0002',
-        rollNo: '#10',
-        class: '02',
+        rollNo: '24-102',
+        class: '10 - B',
         section: 'B',
         house: 'Apollo',
         academicYear: '2024-2025',
@@ -127,8 +127,8 @@ const studentsList: Student[] = [
         id: 'STU-2024-003',
         name: 'Jenny Wilson',
         admissionNo: 'ADM-2024-0003',
-        rollNo: '#04',
-        class: '01',
+        rollNo: '24-103',
+        class: '10 - A',
         section: 'A',
         house: 'Apollo',
         academicYear: '2024-2025',
@@ -146,8 +146,8 @@ const studentsList: Student[] = [
         id: 'STU-2024-004',
         name: 'Guy Hawkins',
         admissionNo: 'ADM-2024-0004',
-        rollNo: '#03',
-        class: '02',
+        rollNo: '24-104',
+        class: '10 - B',
         section: 'B',
         house: 'Apollo',
         academicYear: '2024-2025',
@@ -165,8 +165,8 @@ const studentsList: Student[] = [
         id: 'STU-2024-005',
         name: 'Jacob Jones',
         admissionNo: 'ADM-2024-0005',
-        rollNo: '#15',
-        class: '04',
+        rollNo: '24-105',
+        class: '10 - C',
         section: 'C',
         house: 'Apollo',
         academicYear: '2024-2025',
@@ -184,8 +184,8 @@ const studentsList: Student[] = [
         id: 'STU-2024-006',
         name: 'Jane Cooper',
         admissionNo: 'ADM-2024-0006',
-        rollNo: '#01',
-        class: '04',
+        rollNo: '24-106',
+        class: '10 - C',
         section: 'C',
         house: 'Apollo',
         academicYear: '2024-2025',
@@ -203,8 +203,8 @@ const studentsList: Student[] = [
         id: 'STU-2024-007',
         name: 'Floyd Miles',
         admissionNo: 'ADM-2024-0007',
-        rollNo: '#11',
-        class: '01',
+        rollNo: '24-107',
+        class: '10 - A',
         section: 'A',
         house: 'Apollo',
         academicYear: '2024-2025',
@@ -1265,12 +1265,12 @@ const StudentsList: React.FC = () => {
                         </h1>
                         <p className="text-gray-500 text-sm md:text-base">Home / Students</p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    {/* <div className="flex flex-wrap gap-2">
                         <button className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl shadow-sm hover:shadow-md hover:bg-indigo-700 transition-all text-sm font-medium">
                             <Plus className="w-4 h-4" />
                             Add Students
                         </button>
-                    </div>
+                    </div> */}
                 </div>
 
                 {/* Search and Filter Bar */}
@@ -1286,7 +1286,7 @@ const StudentsList: React.FC = () => {
                                 className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-gray-50"
                             />
                         </div>
-                        <div className="flex gap-2">
+                        {/* <div className="flex gap-2">
                             <button className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all text-sm font-medium text-gray-700">
                                 <Filter className="w-4 h-4" />
                                 Filter
@@ -1296,7 +1296,7 @@ const StudentsList: React.FC = () => {
                                 <Calendar className="w-4 h-4" />
                                 Last 30 days
                             </button>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
 
