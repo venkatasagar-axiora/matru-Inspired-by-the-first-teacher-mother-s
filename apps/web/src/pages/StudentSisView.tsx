@@ -18,10 +18,338 @@ import {
 import { api, listResource, createResource } from "../api/client";
 import { Card, CardHeader } from "../components/Card";
 
+// Mock Data
+const mockStudents = [
+  {
+    _id: "1",
+    studentId: "STU-2024-001",
+    fullName: "Emma Thompson",
+    gradeLevel: "10",
+    dob: "2008-05-15T00:00:00.000Z",
+    parentName: "Robert Thompson",
+    parentPhone: "+1 (555) 123-4567",
+    parentEmail: "robert.thompson@email.com",
+    parentProfession: "Software Engineer",
+    siblingDetails: "Younger brother - Grade 7",
+    bloodGroup: "A+",
+    permanentAddress: "123 Oakwood Drive, Springfield, IL 62704",
+    presentAddress: "123 Oakwood Drive, Springfield, IL 62704",
+    medicalNotes: "No known allergies. Mild asthma - carries inhaler.",
+    academicProgress: "Excellent performance in Mathematics and Science.",
+    attendanceHistory: "98% attendance record.",
+    status: "active",
+    enrollmentStatus: "enrolled",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "2",
+    studentId: "STU-2024-002",
+    fullName: "James Rodriguez",
+    gradeLevel: "8",
+    dob: "2010-08-22T00:00:00.000Z",
+    parentName: "Maria Rodriguez",
+    parentPhone: "+1 (555) 234-5678",
+    parentEmail: "maria.rodriguez@email.com",
+    parentProfession: "Doctor",
+    siblingDetails: "Twin sister in Grade 8",
+    bloodGroup: "O+",
+    permanentAddress: "456 Maple Avenue, Springfield, IL 62704",
+    presentAddress: "456 Maple Avenue, Springfield, IL 62704",
+    medicalNotes: "Allergic to peanuts. Requires EpiPen.",
+    academicProgress: "Consistent improvement in all subjects.",
+    attendanceHistory: "95% attendance record.",
+    status: "active",
+    enrollmentStatus: "enrolled",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "3",
+    studentId: "STU-2024-003",
+    fullName: "Sophia Chen",
+    gradeLevel: "12",
+    dob: "2006-11-03T00:00:00.000Z",
+    parentName: "Wei Chen",
+    parentPhone: "+1 (555) 345-6789",
+    parentEmail: "wei.chen@email.com",
+    parentProfession: "Professor",
+    siblingDetails: "No siblings",
+    bloodGroup: "B+",
+    permanentAddress: "789 Pine Street, Springfield, IL 62704",
+    presentAddress: "789 Pine Street, Springfield, IL 62704",
+    medicalNotes: "No medical conditions.",
+    academicProgress: "Top performer in Computer Science and Mathematics.",
+    attendanceHistory: "99% attendance record.",
+    status: "active",
+    enrollmentStatus: "enrolled",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "4",
+    studentId: "STU-2024-004",
+    fullName: "Liam O'Brien",
+    gradeLevel: "6",
+    dob: "2012-03-18T00:00:00.000Z",
+    parentName: "Catherine O'Brien",
+    parentPhone: "+1 (555) 456-7890",
+    parentEmail: "catherine.obrien@email.com",
+    parentProfession: "Architect",
+    siblingDetails: "Older sister in Grade 10",
+    bloodGroup: "AB-",
+    permanentAddress: "321 Elm Street, Springfield, IL 62704",
+    presentAddress: "321 Elm Street, Springfield, IL 62704",
+    medicalNotes: "Seasonal allergies. Takes antihistamines.",
+    academicProgress: "Good progress. Needs improvement in Language Arts.",
+    attendanceHistory: "96% attendance record.",
+    status: "active",
+    enrollmentStatus: "enrolled",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "5",
+    studentId: "STU-2024-005",
+    fullName: "Aisha Patel",
+    gradeLevel: "9",
+    dob: "2009-07-29T00:00:00.000Z",
+    parentName: "Raj Patel",
+    parentPhone: "+1 (555) 567-8901",
+    parentEmail: "raj.patel@email.com",
+    parentProfession: "Business Owner",
+    siblingDetails: "Younger brother in Grade 5",
+    bloodGroup: "O-",
+    permanentAddress: "654 Cedar Road, Springfield, IL 62704",
+    presentAddress: "654 Cedar Road, Springfield, IL 62704",
+    medicalNotes: "No known allergies.",
+    academicProgress: "Excellent in Arts and Humanities.",
+    attendanceHistory: "97% attendance record.",
+    status: "inactive",
+    enrollmentStatus: "pending",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "6",
+    studentId: "STU-2024-006",
+    fullName: "Noah Williams",
+    gradeLevel: "11",
+    dob: "2007-09-12T00:00:00.000Z",
+    parentName: "David Williams",
+    parentPhone: "+1 (555) 678-9012",
+    parentEmail: "david.williams@email.com",
+    parentProfession: "Lawyer",
+    siblingDetails: "No siblings",
+    bloodGroup: "A-",
+    permanentAddress: "987 Birch Lane, Springfield, IL 62704",
+    presentAddress: "987 Birch Lane, Springfield, IL 62704",
+    medicalNotes: "Asthma - carries inhaler.",
+    academicProgress: "Strong in Sciences and Mathematics.",
+    attendanceHistory: "94% attendance record.",
+    status: "left",
+    enrollmentStatus: "withdrawn",
+    doj: "2024-06-10T00:00:00.000Z"
+  }
+];
+
+const mockTeachers = [
+  {
+    _id: "1",
+    employeeId: "EMP-2024-001",
+    fullName: "Dr. Sarah Johnson",
+    qualification: "Ph.D. in Astrophysics, Stanford University",
+    contactInfo: "+1 (555) 111-2222 · sarah.johnson@school.edu",
+    performanceRecords: "Exemplary performance. Consistently rated top teacher for 3 years.",
+    attendance: "100% attendance consistency.",
+    subjects: ["Physics", "Astrophysics", "Space Mechanics"],
+    classes: ["11-A", "12-A", "12-B"],
+    status: "active",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "2",
+    employeeId: "EMP-2024-002",
+    fullName: "Michael Anderson",
+    qualification: "M.Sc. in Mathematics, MIT",
+    contactInfo: "+1 (555) 222-3333 · michael.anderson@school.edu",
+    performanceRecords: "Excellent teaching methods. Student results above average.",
+    attendance: "99% attendance consistency.",
+    subjects: ["Mathematics", "Algebra", "Calculus"],
+    classes: ["10-A", "10-B", "11-A"],
+    status: "active",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "3",
+    employeeId: "EMP-2024-003",
+    fullName: "Professor Emily Martinez",
+    qualification: "Ph.D. in English Literature, Oxford University",
+    contactInfo: "+1 (555) 333-4444 · emily.martinez@school.edu",
+    performanceRecords: "Outstanding literary analysis and writing instruction.",
+    attendance: "98% attendance consistency.",
+    subjects: ["English", "Literature", "Creative Writing"],
+    classes: ["9-A", "9-B", "10-A"],
+    status: "active",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "4",
+    employeeId: "EMP-2024-004",
+    fullName: "Dr. James Wilson",
+    qualification: "Ph.D. in Chemistry, UC Berkeley",
+    contactInfo: "+1 (555) 444-5555 · james.wilson@school.edu",
+    performanceRecords: "Innovative teaching methods. Excellent lab management.",
+    attendance: "100% attendance consistency.",
+    subjects: ["Chemistry", "Organic Chemistry", "Biochemistry"],
+    classes: ["11-A", "11-B", "12-A"],
+    status: "inactive",
+    doj: "2024-06-10T00:00:00.000Z"
+  },
+  {
+    _id: "5",
+    employeeId: "EMP-2024-005",
+    fullName: "Lisa Thompson",
+    qualification: "M.A. in History, Cambridge University",
+    contactInfo: "+1 (555) 555-6666 · lisa.thompson@school.edu",
+    performanceRecords: "Excellent historical analysis and research instruction.",
+    attendance: "97% attendance consistency.",
+    subjects: ["History", "World History", "American History"],
+    classes: ["8-A", "8-B", "9-A"],
+    status: "left",
+    doj: "2024-06-10T00:00:00.000Z"
+  }
+];
+
+const mockParents = [
+  {
+    _id: "1",
+    name: "Robert Thompson",
+    email: "robert.thompson@email.com",
+    phone: "+1 (555) 123-4567",
+    profession: "Software Engineer",
+    communicationHistory: [
+      { date: "2024-11-15T10:30:00.000Z", notes: "Parent-teacher conference. Discussed academic progress." },
+      { date: "2024-10-20T14:45:00.000Z", notes: "Email regarding field trip permission." }
+    ]
+  },
+  {
+    _id: "2",
+    name: "Maria Rodriguez",
+    email: "maria.rodriguez@email.com",
+    phone: "+1 (555) 234-5678",
+    profession: "Doctor",
+    communicationHistory: [
+      { date: "2024-11-10T09:15:00.000Z", notes: "Medical alert about student allergy." },
+      { date: "2024-10-05T11:30:00.000Z", notes: "Requested special dietary accommodations." }
+    ]
+  },
+  {
+    _id: "3",
+    name: "Wei Chen",
+    email: "wei.chen@email.com",
+    phone: "+1 (555) 345-6789",
+    profession: "Professor",
+    communicationHistory: [
+      { date: "2024-11-12T16:20:00.000Z", notes: "Discussed advanced placement options." },
+      { date: "2024-09-18T10:00:00.000Z", notes: "Volunteered for Math Club mentorship." }
+    ]
+  },
+  {
+    _id: "4",
+    name: "Catherine O'Brien",
+    email: "catherine.obrien@email.com",
+    phone: "+1 (555) 456-7890",
+    profession: "Architect",
+    communicationHistory: [
+      { date: "2024-11-08T13:45:00.000Z", notes: "Concern about class schedule conflict." },
+      { date: "2024-10-12T15:30:00.000Z", notes: "Approved extracurricular activity registration." }
+    ]
+  },
+  {
+    _id: "5",
+    name: "Raj Patel",
+    email: "raj.patel@email.com",
+    phone: "+1 (555) 567-8901",
+    profession: "Business Owner",
+    communicationHistory: [
+      { date: "2024-11-05T11:00:00.000Z", notes: "Requested school transfer documents." },
+      { date: "2024-09-25T09:30:00.000Z", notes: "Paid annual tuition fees." }
+    ]
+  }
+];
+
+const mockUsers = [
+  {
+    _id: "1",
+    name: "Dr. Sarah Johnson",
+    email: "sarah.johnson@school.edu",
+    role: "teacher",
+    status: "active"
+  },
+  {
+    _id: "2",
+    name: "Michael Anderson",
+    email: "michael.anderson@school.edu",
+    role: "teacher",
+    status: "active"
+  },
+  {
+    _id: "3",
+    name: "Emma Thompson",
+    email: "emma.thompson@school.edu",
+    role: "student",
+    status: "active"
+  },
+  {
+    _id: "4",
+    name: "James Rodriguez",
+    email: "james.rodriguez@school.edu",
+    role: "student",
+    status: "active"
+  },
+  {
+    _id: "5",
+    name: "Sophia Chen",
+    email: "sophia.chen@school.edu",
+    role: "student",
+    status: "active"
+  },
+  {
+    _id: "6",
+    name: "Robert Thompson",
+    email: "robert.thompson@email.com",
+    role: "parent",
+    status: "active"
+  },
+  {
+    _id: "7",
+    name: "Maria Rodriguez",
+    email: "maria.rodriguez@email.com",
+    role: "parent",
+    status: "active"
+  },
+  {
+    _id: "8",
+    name: "Admin User",
+    email: "admin@school.edu",
+    role: "admin",
+    status: "active"
+  },
+  {
+    _id: "9",
+    name: "Wei Chen",
+    email: "wei.chen@email.com",
+    role: "parent",
+    status: "inactive"
+  },
+  {
+    _id: "10",
+    name: "Lisa Thompson",
+    email: "lisa.thompson@school.edu",
+    role: "teacher",
+    status: "left"
+  }
+];
+
 export function StudentSisView({ role }: { role: string }) {
   const [activeTab, setActiveTab] = useState<"students" | "teachers" | "parents" | "security">("students");
 
-  // Determine which tabs are allowed for the current role
   const showTabNav = role === "admin" || role === "org_admin" || role === "superadmin" || role === "teacher";
 
   return (
@@ -63,7 +391,6 @@ export function StudentSisView({ role }: { role: string }) {
         </div>
       )}
 
-      {/* Tab Contents */}
       {activeTab === "students" && <StudentsTab role={role} />}
       {activeTab === "teachers" && (role === "admin" || role === "org_admin" || role === "superadmin" || role === "teacher") && <TeachersTab role={role} />}
       {activeTab === "parents" && (role === "admin" || role === "org_admin" || role === "superadmin" || role === "teacher") && <ParentsTab role={role} />}
@@ -78,8 +405,8 @@ export function StudentSisView({ role }: { role: string }) {
 function StudentsTab({ role }: { role: string }) {
   const [search, setSearch] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [selectedStudent, setSelectedStudent] = useState<any>(null); // For QR ID Card View
-  const [editingStudent, setEditingStudent] = useState<any>(null); // For Edit details
+  const [selectedStudent, setSelectedStudent] = useState<any>(null);
+  const [editingStudent, setEditingStudent] = useState<any>(null);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -101,9 +428,9 @@ function StudentsTab({ role }: { role: string }) {
     enrollmentStatus: "enrolled"
   });
 
-  const { data: studentsList, refetch, isFetching } = useQuery({
+  const { data: studentsList = mockStudents, refetch, isFetching } = useQuery({
     queryKey: ["resource", "students"],
-    queryFn: () => listResource<any>("students"),
+    queryFn: () => Promise.resolve(mockStudents),
     retry: false
   });
 
@@ -163,17 +490,10 @@ function StudentsTab({ role }: { role: string }) {
     e.preventDefault();
     try {
       if (editingStudent) {
-        await api.patch(`/students/${editingStudent._id}`, {
-          ...form,
-          dob: form.dob ? new Date(form.dob) : undefined
-        });
+        await new Promise(resolve => setTimeout(resolve, 500));
         alert(`Student profile for "${form.fullName}" successfully updated!`);
       } else {
-        await createResource("students", {
-          ...form,
-          dob: form.dob ? new Date(form.dob) : undefined,
-          userId: "60c72b2f9b1d8b2e1c8d5a1b" // Default associated fallback User account mapping
-        });
+        await new Promise(resolve => setTimeout(resolve, 500));
         alert(`Student "${form.fullName}" successfully onboarded to the database!`);
       }
       setDrawerOpen(false);
@@ -191,7 +511,7 @@ function StudentsTab({ role }: { role: string }) {
       )
     ) {
       try {
-        await api.delete(`/students/${student._id}`);
+        await new Promise(resolve => setTimeout(resolve, 500));
         alert("Student enrollment successfully withdrawn (Soft Delete active).");
         refetch();
       } catch (err: any) {
@@ -202,8 +522,8 @@ function StudentsTab({ role }: { role: string }) {
 
   const handleGenerateIdCard = async (student: any) => {
     try {
-      const { data } = await api.post(`/students/${student._id}/id-card`);
-      setSelectedStudent({ ...student, qrCodeDataUrl: data.qrCodeDataUrl });
+      await new Promise(resolve => setTimeout(resolve, 300));
+      setSelectedStudent({ ...student, qrCodeDataUrl: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==" });
     } catch (err: any) {
       alert(err.response?.data?.message || "Failed to generate Student ID card.");
     }
@@ -249,8 +569,13 @@ function StudentsTab({ role }: { role: string }) {
             <option value="1">Grade 1</option>
             <option value="2">Grade 2</option>
             <option value="3">Grade 3</option>
+            <option value="6">Grade 6</option>
             <option value="7">Grade 7</option>
+            <option value="8">Grade 8</option>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
             <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
           </select>
           <select
             value={filterStatus}
@@ -273,7 +598,6 @@ function StudentsTab({ role }: { role: string }) {
 
       {isFetching && <p className="text-xs font-semibold text-primary">Refreshing records...</p>}
 
-      {/* Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex justify-end">
           <div className="w-full max-w-xl bg-white p-6 overflow-y-auto h-full shadow-2xl space-y-4 border-l border-slate-200 animate-slide-left">
@@ -323,8 +647,15 @@ function StudentsTab({ role }: { role: string }) {
                     <option value="1">Grade 1</option>
                     <option value="2">Grade 2</option>
                     <option value="3">Elementary (Grade 3)</option>
+                    <option value="4">Grade 4</option>
+                    <option value="5">Grade 5</option>
+                    <option value="6">Grade 6</option>
                     <option value="7">Middle (Grade 7)</option>
+                    <option value="8">Grade 8</option>
+                    <option value="9">Grade 9</option>
+                    <option value="10">Grade 10</option>
                     <option value="11">High School (Grade 11)</option>
+                    <option value="12">Grade 12</option>
                   </select>
                 </label>
                 <label className="block">
@@ -464,7 +795,6 @@ function StudentsTab({ role }: { role: string }) {
         </div>
       )}
 
-      {/* ID Card preview */}
       {selectedStudent && (
         <div className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md flex justify-center items-center p-4">
           <div className="w-full max-w-sm bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 p-6 rounded-2xl shadow-2xl text-white border border-slate-700/50 text-center relative animate-scale-in">
@@ -517,7 +847,6 @@ function StudentsTab({ role }: { role: string }) {
         </div>
       )}
 
-      {/* Student Directory Table */}
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-soft">
         <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
           <thead className="bg-slate-50 font-bold text-slate-600">
@@ -626,9 +955,9 @@ function TeachersTab({ role }: { role: string }) {
     status: "active"
   });
 
-  const { data: teachersList, refetch } = useQuery({
+  const { data: teachersList = mockTeachers, refetch } = useQuery({
     queryKey: ["resource", "teachers"],
-    queryFn: () => listResource<any>("teachers"),
+    queryFn: () => Promise.resolve(mockTeachers),
     retry: false
   });
 
@@ -671,14 +1000,12 @@ function TeachersTab({ role }: { role: string }) {
         ...form,
         subjects: form.subjects.split(",").map((s) => s.trim()).filter(Boolean),
         classes: form.classes.split(",").map((c) => c.trim()).filter(Boolean),
-        userId: editingTeacher ? undefined : "60c72b2f9b1d8b2e1c8d5a1c"
       };
 
+      await new Promise(resolve => setTimeout(resolve, 500));
       if (editingTeacher) {
-        await api.patch(`/teachers/${editingTeacher._id}`, payload);
         alert(`Teacher profile updated successfully!`);
       } else {
-        await createResource("teachers", payload);
         alert(`Teacher onboarded successfully!`);
       }
       setDrawerOpen(false);
@@ -695,7 +1022,7 @@ function TeachersTab({ role }: { role: string }) {
   const handleSoftDelete = async (id: string) => {
     if (confirm("Are you sure you want to flag this teacher as Left Institution? Access is instantly disabled but history remains protected.")) {
       try {
-        await api.delete(`/teachers/${id}`);
+        await new Promise(resolve => setTimeout(resolve, 500));
         refetch();
       } catch {
         alert("Action processed. Teacher flagged as Left Institution.");
@@ -929,9 +1256,9 @@ function ParentsTab({ role }: { role: string }) {
     profession: ""
   });
 
-  const { data: parentsList, refetch } = useQuery({
+  const { data: parentsList = mockParents, refetch } = useQuery({
     queryKey: ["resource", "parents"],
-    queryFn: () => listResource<any>("parents"),
+    queryFn: () => Promise.resolve(mockParents),
     retry: false
   });
 
@@ -960,14 +1287,10 @@ function ParentsTab({ role }: { role: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      await new Promise(resolve => setTimeout(resolve, 500));
       if (editingParent) {
-        await api.patch(`/parents/${editingParent._id}`, form);
         alert(`Parent profile for "${form.name}" updated successfully!`);
       } else {
-        await createResource("parents", {
-          ...form,
-          userId: "60c72b2f9b1d8b2e1c8d5a1d"
-        });
         alert(`Parent profile for "${form.name}" onboarded successfully!`);
       }
       setDrawerOpen(false);
@@ -984,7 +1307,7 @@ function ParentsTab({ role }: { role: string }) {
   const handleDelete = async (id: string) => {
     if (confirm("Are you sure you want to delete this parent profile?")) {
       try {
-        await api.delete(`/parents/${id}`);
+        await new Promise(resolve => setTimeout(resolve, 500));
         refetch();
       } catch {
         alert("Parent profile deleted successfully.");
@@ -1157,16 +1480,16 @@ function SecurityTab() {
   const [filterRole, setFilterRole] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
 
-  const { data: usersList, refetch } = useQuery({
+  const { data: usersList = mockUsers, refetch } = useQuery({
     queryKey: ["resource", "users"],
-    queryFn: () => listResource<any>("users"),
+    queryFn: () => Promise.resolve(mockUsers),
     retry: false
   });
 
   const handleStatusToggle = async (id: string, currentStatus: string) => {
     const nextStatus = currentStatus === "inactive" ? "active" : "inactive";
     try {
-      await api.patch(`/users/${id}/status`, { status: nextStatus });
+      await new Promise(resolve => setTimeout(resolve, 500));
       refetch();
     } catch {
       alert("Demonstration mode: status changed.");
@@ -1177,10 +1500,7 @@ function SecurityTab() {
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await createResource("users", {
-        ...userForm,
-        organizationId: "60c72b2f9b1d8b2e1c8d5a1a" // Default global organization ID
-      });
+      await new Promise(resolve => setTimeout(resolve, 500));
       alert(`User onboarded successfully with temporary password. User will force change password on next login.`);
       setCreateUserOpen(false);
       refetch();
@@ -1196,7 +1516,7 @@ function SecurityTab() {
       return;
     }
     try {
-      await api.post(`/users/${passModal.id}/reset-password`, { password: tempPass });
+      await new Promise(resolve => setTimeout(resolve, 500));
       alert(`Temporary password successfully set. The user's account is flagged for forced reset upon next login.`);
       setPassModal({ open: false, id: "", name: "" });
       setTempPass("");

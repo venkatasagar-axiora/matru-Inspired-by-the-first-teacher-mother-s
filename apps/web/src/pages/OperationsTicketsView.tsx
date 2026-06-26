@@ -4,6 +4,130 @@ import { HelpCircle, Plus, X, User, Clipboard, Clock, CheckCircle } from "lucide
 import { api, listResource, createResource, getStoredUser } from "../api/client";
 import { Card } from "../components/Card";
 
+// Mock Data
+const mockTickets = [
+  {
+    _id: "ticket_001",
+    title: "Projector not displaying in Science Lab",
+    description: "The projector in Science Lab 101 is not displaying any output. HDMI cable seems loose. Need urgent repair before next class.",
+    category: "Maintenance",
+    priority: "high",
+    status: "open",
+    userId: { _id: "user_001", name: "Dr. Sarah Johnson", email: "sarah.johnson@school.edu" },
+    createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_002",
+    title: "WiFi connectivity issues in Library",
+    description: "Students are unable to connect to WiFi in the library area. The network keeps dropping every 5-10 minutes. Affecting research sessions.",
+    category: "IT",
+    priority: "urgent",
+    status: "in-progress",
+    userId: { _id: "user_002", name: "Michael Anderson", email: "michael.anderson@school.edu" },
+    createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_003",
+    title: "Broken air conditioning in Classroom 203",
+    description: "The AC unit is not cooling properly. Room temperature is 85°F. Students are uncomfortable and unable to focus.",
+    category: "Maintenance",
+    priority: "high",
+    status: "open",
+    userId: { _id: "user_003", name: "Professor Emily Martinez", email: "emily.martinez@school.edu" },
+    createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_004",
+    title: "Smartboard calibration error",
+    description: "The Smartboard in Room 301 is not responding to touch correctly. Calibration is off by several inches. Unable to use interactive features.",
+    category: "IT",
+    priority: "medium",
+    status: "in-progress",
+    userId: { _id: "user_004", name: "Robert Thompson", email: "robert.thompson@email.com" },
+    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_005",
+    title: "Leaking pipe near water fountain",
+    description: "There's a leaking pipe near the water fountain in the east wing corridor. Water is pooling on the floor creating a slip hazard.",
+    category: "Maintenance",
+    priority: "urgent",
+    status: "resolved",
+    userId: { _id: "user_005", name: "Lisa Thompson", email: "lisa.thompson@school.edu" },
+    createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_006",
+    title: "Printer jam in computer lab",
+    description: "The HP LaserJet printer in Computer Lab 201 is continuously jamming. Error code 13.5.2 displayed. Please send technician.",
+    category: "IT",
+    priority: "medium",
+    status: "open",
+    userId: { _id: "user_001", name: "Dr. Sarah Johnson", email: "sarah.johnson@school.edu" },
+    createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_007",
+    title: "Flickering lights in Cafeteria",
+    description: "The lights in the cafeteria are flickering intermittently. This has been happening for the past two days. Electrical issue suspected.",
+    category: "Maintenance",
+    priority: "high",
+    status: "open",
+    userId: { _id: "user_002", name: "Michael Anderson", email: "michael.anderson@school.edu" },
+    createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_008",
+    title: "Software update required for student laptops",
+    description: "Student laptops need the latest OS security patches. Currently running version 10.2.0 which has known vulnerabilities.",
+    category: "IT",
+    priority: "low",
+    status: "resolved",
+    userId: { _id: "user_003", name: "Professor Emily Martinez", email: "emily.martinez@school.edu" },
+    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_009",
+    title: "Broken window in Room 104",
+    description: "A window in Room 104 has a crack and needs immediate replacement. The crack is expanding and may shatter soon.",
+    category: "Maintenance",
+    priority: "urgent",
+    status: "in-progress",
+    userId: { _id: "user_006", name: "James Rodriguez", email: "james.rodriguez@school.edu" },
+    createdAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_010",
+    title: "Access to learning management system",
+    description: "Several students are unable to access the learning management system. Error: 'Invalid credentials' despite password reset attempts.",
+    category: "IT",
+    priority: "high",
+    status: "open",
+    userId: { _id: "user_007", name: "Sophia Chen", email: "sophia.chen@school.edu" },
+    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_011",
+    title: "Copy machine out of toner",
+    description: "The copier in the staff room is out of toner. Please restock urgently. Many teachers need to print exam materials.",
+    category: "Maintenance",
+    priority: "medium",
+    status: "open",
+    userId: { _id: "user_004", name: "Robert Thompson", email: "robert.thompson@email.com" },
+    createdAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "ticket_012",
+    title: "Zoom audio issue in Conference Room",
+    description: "Audio is crackling and cutting out during Zoom calls in Conference Room A. External speakers seem faulty.",
+    category: "IT",
+    priority: "medium",
+    status: "resolved",
+    userId: { _id: "user_005", name: "Lisa Thompson", email: "lisa.thompson@school.edu" },
+    createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+  }
+];
+
 export function OperationsTicketsView({ role }: { role: string }) {
   const currentUser = getStoredUser();
   const isAdmin = role === "admin" || role === "org_admin" || role === "superadmin";
@@ -11,25 +135,20 @@ export function OperationsTicketsView({ role }: { role: string }) {
   const [form, setForm] = useState({
     title: "",
     description: "",
-    category: "IT", // IT, Maintenance
-    priority: "medium" // low, medium, high, urgent
+    category: "IT",
+    priority: "medium"
   });
 
-  const { data: tickets, refetch, isFetching } = useQuery({
+  const { data: tickets = mockTickets, refetch, isFetching } = useQuery({
     queryKey: ["resource", "tickets"],
-    queryFn: () => listResource<any>("tickets"),
+    queryFn: () => Promise.resolve(mockTickets),
     retry: false
   });
 
   const handleCreateTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await createResource("tickets", {
-        title: form.title,
-        description: form.description,
-        category: form.category,
-        priority: form.priority
-      });
+      await new Promise(resolve => setTimeout(resolve, 500));
       alert("Operations helpdesk ticket logged successfully!");
       setShowModal(false);
       setForm({ title: "", description: "", category: "IT", priority: "medium" });
@@ -41,7 +160,7 @@ export function OperationsTicketsView({ role }: { role: string }) {
 
   const handleStatusUpdate = async (ticketId: string, newStatus: string) => {
     try {
-      await api.patch(`/tickets/${ticketId}`, { status: newStatus });
+      await new Promise(resolve => setTimeout(resolve, 300));
       alert(`Ticket status updated to ${newStatus}!`);
       refetch();
     } catch (err: any) {

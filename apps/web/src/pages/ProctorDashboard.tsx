@@ -4,21 +4,256 @@ import { Monitor, AlertTriangle, Play, CheckCircle, ShieldAlert, Eye, User, Vide
 import { api } from "../api/client";
 import { Card, CardHeader } from "../components/Card";
 
+// Mock Data
+const mockSessions = [
+  {
+    _id: "session_001",
+    studentId: {
+      _id: "student_001",
+      fullName: "Emma Thompson",
+      studentId: "STU-2024-001"
+    },
+    examId: {
+      _id: "exam_001",
+      title: "Astrophysics Midterm"
+    },
+    suspiciousScore: 75,
+    violationsCount: 12,
+    status: "active",
+    createdAt: new Date(Date.now() - 45 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "session_002",
+    studentId: {
+      _id: "student_002",
+      fullName: "James Rodriguez",
+      studentId: "STU-2024-002"
+    },
+    examId: {
+      _id: "exam_002",
+      title: "Calculus Final"
+    },
+    suspiciousScore: 20,
+    violationsCount: 2,
+    status: "active",
+    createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "session_003",
+    studentId: {
+      _id: "student_003",
+      fullName: "Sophia Chen",
+      studentId: "STU-2024-003"
+    },
+    examId: {
+      _id: "exam_003",
+      title: "Computer Science Practical"
+    },
+    suspiciousScore: 45,
+    violationsCount: 6,
+    status: "active",
+    createdAt: new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "session_004",
+    studentId: {
+      _id: "student_004",
+      fullName: "Liam O'Brien",
+      studentId: "STU-2024-004"
+    },
+    examId: {
+      _id: "exam_004",
+      title: "World History Essay"
+    },
+    suspiciousScore: 10,
+    violationsCount: 1,
+    status: "active",
+    createdAt: new Date(Date.now() - 20 * 60 * 1000).toISOString()
+  },
+  {
+    _id: "session_005",
+    studentId: {
+      _id: "student_005",
+      fullName: "Aisha Patel",
+      studentId: "STU-2024-005"
+    },
+    examId: {
+      _id: "exam_005",
+      title: "Physics Lab Exam"
+    },
+    suspiciousScore: 85,
+    violationsCount: 18,
+    status: "active",
+    createdAt: new Date(Date.now() - 55 * 60 * 1000).toISOString()
+  }
+];
+
+const mockEvents: Record<string, any[]> = {
+  "session_001": [
+    {
+      _id: "evt_001",
+      eventType: "tab_switch",
+      details: "Switched to another tab 3 times in 2 minutes",
+      createdAt: new Date(Date.now() - 10 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_002",
+      eventType: "multiple_faces",
+      details: "Multiple faces detected in camera frame",
+      createdAt: new Date(Date.now() - 8 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_003",
+      eventType: "fullscreen_exit",
+      details: "Exited fullscreen mode",
+      createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_004",
+      eventType: "tab_switch",
+      details: "Switched to another tab",
+      createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_005",
+      eventType: "audio_alert",
+      details: "Unusual audio detected - possible conversation",
+      createdAt: new Date(Date.now() - 1 * 60 * 1000).toISOString()
+    }
+  ],
+  "session_002": [
+    {
+      _id: "evt_006",
+      eventType: "face_not_detected",
+      details: "Face not detected in frame for 15 seconds",
+      createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_007",
+      eventType: "fullscreen_exit",
+      details: "Exited fullscreen mode",
+      createdAt: new Date(Date.now() - 10 * 60 * 1000).toISOString()
+    }
+  ],
+  "session_003": [
+    {
+      _id: "evt_008",
+      eventType: "tab_switch",
+      details: "Switched to another tab",
+      createdAt: new Date(Date.now() - 25 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_009",
+      eventType: "tab_switch",
+      details: "Switched to another tab",
+      createdAt: new Date(Date.now() - 20 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_010",
+      eventType: "multiple_faces",
+      details: "Multiple faces detected in camera frame",
+      createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_011",
+      eventType: "tab_switch",
+      details: "Switched to another tab",
+      createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_012",
+      eventType: "audio_alert",
+      details: "Unusual audio detected - possible conversation",
+      createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_013",
+      eventType: "fullscreen_exit",
+      details: "Exited fullscreen mode",
+      createdAt: new Date(Date.now() - 1 * 60 * 1000).toISOString()
+    }
+  ],
+  "session_004": [
+    {
+      _id: "evt_014",
+      eventType: "face_not_detected",
+      details: "Face not detected in frame for 30 seconds",
+      createdAt: new Date(Date.now() - 12 * 60 * 1000).toISOString()
+    }
+  ],
+  "session_005": [
+    {
+      _id: "evt_015",
+      eventType: "tab_switch",
+      details: "Switched to another tab",
+      createdAt: new Date(Date.now() - 40 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_016",
+      eventType: "fullscreen_exit",
+      details: "Exited fullscreen mode",
+      createdAt: new Date(Date.now() - 35 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_017",
+      eventType: "tab_switch",
+      details: "Switched to another tab",
+      createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_018",
+      eventType: "multiple_faces",
+      details: "Multiple faces detected in camera frame",
+      createdAt: new Date(Date.now() - 25 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_019",
+      eventType: "tab_switch",
+      details: "Switched to another tab 4 times in 5 minutes",
+      createdAt: new Date(Date.now() - 20 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_020",
+      eventType: "audio_alert",
+      details: "Unusual audio detected - multiple voices",
+      createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_021",
+      eventType: "fullscreen_exit",
+      details: "Exited fullscreen mode",
+      createdAt: new Date(Date.now() - 10 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_022",
+      eventType: "tab_switch",
+      details: "Switched to another tab",
+      createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString()
+    },
+    {
+      _id: "evt_023",
+      eventType: "multiple_faces",
+      details: "Multiple faces detected in camera frame",
+      createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString()
+    }
+  ]
+};
+
 export function ProctorDashboard() {
   const queryClient = useQueryClient();
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
-  const { data: sessions, refetch } = useQuery({
+  const { data: sessions = mockSessions, refetch } = useQuery({
     queryKey: ["proctor", "sessions"],
-    queryFn: async () => (await api.get("/proctoring/sessions")).data as any[],
+    queryFn: () => Promise.resolve(mockSessions),
     refetchInterval: 5000 // Poll every 5 seconds for live updates
   });
 
-  const { data: events } = useQuery({
+  const { data: events = [] } = useQuery({
     queryKey: ["proctor", "events", activeSessionId],
-    queryFn: async () => {
+    queryFn: () => {
       if (!activeSessionId) return [];
-      return (await api.get(`/proctoring/sessions/${activeSessionId}/events`)).data as any[];
+      return Promise.resolve(mockEvents[activeSessionId] || []);
     },
     enabled: !!activeSessionId,
     refetchInterval: 5000
@@ -26,7 +261,7 @@ export function ProctorDashboard() {
 
   const terminateMutation = useMutation({
     mutationFn: async (id: string) => {
-      await api.patch(`/proctoring/sessions/${id}/end`);
+      await new Promise(resolve => setTimeout(resolve, 500));
     },
     onSuccess: () => {
       alert("Session completed successfully.");

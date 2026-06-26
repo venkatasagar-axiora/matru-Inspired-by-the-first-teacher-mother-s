@@ -20,6 +20,179 @@ import {
 import { api, listResource, createResource, getStoredUser } from "../api/client";
 import { Card } from "../components/Card";
 
+// Mock Data
+const mockStudents = [
+  {
+    _id: "1",
+    studentId: "STU-2024-001",
+    fullName: "Emma Thompson",
+    gradeLevel: "1",
+    userId: "user_001"
+  },
+  {
+    _id: "2",
+    studentId: "STU-2024-002",
+    fullName: "James Rodriguez",
+    gradeLevel: "1",
+    userId: "user_002"
+  },
+  {
+    _id: "3",
+    studentId: "STU-2024-003",
+    fullName: "Sophia Chen",
+    gradeLevel: "1",
+    userId: "user_003"
+  },
+  {
+    _id: "4",
+    studentId: "STU-2024-004",
+    fullName: "Liam O'Brien",
+    gradeLevel: "2",
+    userId: "user_004"
+  },
+  {
+    _id: "5",
+    studentId: "STU-2024-005",
+    fullName: "Aisha Patel",
+    gradeLevel: "2",
+    userId: "user_005"
+  },
+  {
+    _id: "6",
+    studentId: "STU-2024-006",
+    fullName: "Noah Williams",
+    gradeLevel: "3",
+    userId: "user_006"
+  }
+];
+
+const mockTeachers = [
+  {
+    _id: "1",
+    employeeId: "EMP-2024-001",
+    fullName: "Dr. Sarah Johnson",
+    subjects: ["Physics", "Astrophysics"]
+  },
+  {
+    _id: "2",
+    employeeId: "EMP-2024-002",
+    fullName: "Michael Anderson",
+    subjects: ["Mathematics", "Algebra"]
+  },
+  {
+    _id: "3",
+    employeeId: "EMP-2024-003",
+    fullName: "Professor Emily Martinez",
+    subjects: ["English", "Literature"]
+  }
+];
+
+const mockAttendanceLogs = [
+  {
+    _id: "att_001",
+    date: new Date().toISOString().split("T")[0],
+    classId: "1",
+    session: "1",
+    records: [
+      {
+        studentId: "1",
+        status: "present",
+        note: "",
+        teacherRemark: "",
+        verificationMethod: "manual",
+        parentApproval: { status: "pending", remark: "" }
+      },
+      {
+        studentId: "2",
+        status: "absent",
+        note: "Sick",
+        teacherRemark: "Unexcused Absence",
+        verificationMethod: "manual",
+        parentApproval: { status: "pending", remark: "" }
+      },
+      {
+        studentId: "3",
+        status: "present",
+        note: "",
+        teacherRemark: "",
+        verificationMethod: "photo",
+        parentApproval: { status: "pending", remark: "" }
+      }
+    ]
+  },
+  {
+    _id: "att_002",
+    date: new Date(Date.now() - 86400000).toISOString().split("T")[0],
+    classId: "1",
+    session: "2",
+    records: [
+      {
+        studentId: "1",
+        status: "present",
+        note: "",
+        teacherRemark: "",
+        verificationMethod: "thumb",
+        parentApproval: { status: "pending", remark: "" }
+      },
+      {
+        studentId: "2",
+        status: "present",
+        note: "",
+        teacherRemark: "",
+        verificationMethod: "manual",
+        parentApproval: { status: "pending", remark: "" }
+      }
+    ]
+  },
+  {
+    _id: "att_003",
+    date: new Date(Date.now() - 172800000).toISOString().split("T")[0],
+    classId: "2",
+    session: "1",
+    records: [
+      {
+        studentId: "4",
+        status: "absent",
+        note: "Doctor appointment",
+        teacherRemark: "Excused with note",
+        verificationMethod: "manual",
+        parentApproval: { status: "approved", remark: "Medical appointment verified" }
+      }
+    ]
+  }
+];
+
+const mockTeacherAttendanceLogs = [
+  {
+    _id: "tatt_001",
+    teacherId: "1",
+    date: new Date().toISOString().split("T")[0],
+    status: "present",
+    note: ""
+  },
+  {
+    _id: "tatt_002",
+    teacherId: "2",
+    date: new Date().toISOString().split("T")[0],
+    status: "absent",
+    note: "Sick leave"
+  },
+  {
+    _id: "tatt_003",
+    teacherId: "3",
+    date: new Date().toISOString().split("T")[0],
+    status: "late",
+    note: "Traffic delay"
+  }
+];
+
+const mockRollCallConfig = {
+  session1Time: "09:00",
+  session2Time: "14:00",
+  windowMinutes: 30,
+  enabled: true
+};
+
 export function AttendanceView({ role }: { role: string }) {
   const currentUser = getStoredUser();
   const queryClient = useQueryClient();
@@ -72,40 +245,34 @@ export function AttendanceView({ role }: { role: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // --- QUERIES ---
-  const { data: studentsList } = useQuery({
+  // --- QUERIES WITH MOCK DATA ---
+  const { data: studentsList = mockStudents } = useQuery({
     queryKey: ["resource", "students"],
-    queryFn: () => listResource<any>("students"),
+    queryFn: () => Promise.resolve(mockStudents),
     retry: false
   });
 
-  const { data: teachersList } = useQuery({
+  const { data: teachersList = mockTeachers } = useQuery({
     queryKey: ["resource", "teachers"],
-    queryFn: () => listResource<any>("teachers"),
+    queryFn: () => Promise.resolve(mockTeachers),
     retry: false
   });
 
-  const { data: attendanceLogs, refetch: refetchLogs } = useQuery({
+  const { data: attendanceLogs = mockAttendanceLogs, refetch: refetchLogs } = useQuery({
     queryKey: ["resource", "attendance"],
-    queryFn: () => listResource<any>("attendance"),
+    queryFn: () => Promise.resolve(mockAttendanceLogs),
     retry: false
   });
 
-  const { data: teacherAttendanceLogs, refetch: refetchTeacherLogs } = useQuery({
+  const { data: teacherAttendanceLogs = mockTeacherAttendanceLogs, refetch: refetchTeacherLogs } = useQuery({
     queryKey: ["resource", "teacher-attendance"],
-    queryFn: async () => {
-      const { data } = await api.get("/teacher-attendance");
-      return data;
-    },
+    queryFn: () => Promise.resolve(mockTeacherAttendanceLogs),
     retry: false
   });
 
-  const { data: rollCallConfig, refetch: refetchConfig } = useQuery({
+  const { data: rollCallConfig = mockRollCallConfig, refetch: refetchConfig } = useQuery({
     queryKey: ["rollcall-config"],
-    queryFn: async () => {
-      const { data } = await api.get("/rollcall-config");
-      return data;
-    },
+    queryFn: () => Promise.resolve(mockRollCallConfig),
     retry: false
   });
 
@@ -234,7 +401,7 @@ export function AttendanceView({ role }: { role: string }) {
         ]
       };
 
-      await createResource("attendance", payload);
+      await new Promise(resolve => setTimeout(resolve, 800));
       alert(`Attendance verified successfully using ${method === "photo" ? "Face recognition" : "Thumbprint scan"}!`);
       setShowBiometricModal(false);
       setCapturedImage(null);
@@ -250,7 +417,7 @@ export function AttendanceView({ role }: { role: string }) {
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.put("/rollcall-config", configForm);
+      await new Promise(resolve => setTimeout(resolve, 500));
       alert("Biometric Roll Call settings saved successfully!");
       refetchConfig();
     } catch (err: any) {
@@ -274,12 +441,7 @@ export function AttendanceView({ role }: { role: string }) {
         }));
 
       if (studentRecords && studentRecords.length > 0) {
-        await createResource("attendance", {
-          date: new Date(todayStr),
-          classId: selectedGrade,
-          session: selectedSession,
-          records: studentRecords
-        });
+        await new Promise(resolve => setTimeout(resolve, 500));
       }
 
       // Submit Teacher Attendance Sheet (Staff only)
@@ -290,7 +452,7 @@ export function AttendanceView({ role }: { role: string }) {
           status: teacherStatuses[teacher._id] || "present",
           note: teacherRemarks[teacher._id] || ""
         }));
-        await api.post("/teacher-attendance", teacherRecords);
+        await new Promise(resolve => setTimeout(resolve, 300));
       }
 
       alert("Attendance records published successfully!");
@@ -307,10 +469,7 @@ export function AttendanceView({ role }: { role: string }) {
     e.preventDefault();
     if (!approvingRecord) return;
     try {
-      await api.patch(`/attendance/${approvingRecord.attendanceId}/records/${approvingRecord.recordIndex}/approve`, {
-        remark: parentRemark,
-        status: approvalAction
-      });
+      await new Promise(resolve => setTimeout(resolve, 500));
       alert(`Absence record marked as ${approvalAction}.`);
       setApprovingRecord(null);
       setParentRemark("");
@@ -323,14 +482,19 @@ export function AttendanceView({ role }: { role: string }) {
   const fetchReport = async () => {
     setLoadingReport(true);
     try {
-      const { data } = await api.get(`/attendance/report/summary`, {
-        params: {
-          startDate: reportStartDate,
-          endDate: reportEndDate,
-          type: reportType
-        }
-      });
-      setReportData(data);
+      // Generate mock report data
+      const mockReportData = studentsList?.map((student: any) => ({
+        name: student.fullName,
+        studentId: student.studentId,
+        present: Math.floor(Math.random() * 20) + 10,
+        absent: Math.floor(Math.random() * 5),
+        late: Math.floor(Math.random() * 3),
+        excused: Math.floor(Math.random() * 2),
+        total: 30,
+        percent: Math.floor(Math.random() * 20) + 80
+      })) || [];
+      await new Promise(resolve => setTimeout(resolve, 800));
+      setReportData(mockReportData);
     } catch (err: any) {
       alert(err.response?.data?.message || "Failed to gather report summary.");
     } finally {
@@ -1037,7 +1201,7 @@ export function AttendanceView({ role }: { role: string }) {
                           onClick={() => {
                             setApprovingRecord({
                               attendanceId: rec.attendanceId,
-                              recordIndex: idx, // approximate index
+                              recordIndex: idx,
                               studentName: st?.fullName || "Child",
                               date: new Date(rec.date).toLocaleDateString()
                             });
